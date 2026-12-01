@@ -1,0 +1,220 @@
+{
+  "version": 1,
+  "rules": [
+    {
+      "id": "xcode_derived_data",
+      "name": "Xcode build data",
+      "risk": "safe",
+      "regenerates": true,
+      "clean": "delete",
+      "note": "Build products and indexes. Rebuilt on the next build.",
+      "how_to_clean": "rm -rf ~/Library/Developer/Xcode/DerivedData/*",
+      "kind": "paths",
+      "paths": [
+        "~/Library/Developer/Xcode/DerivedData"
+      ]
+    },
+    {
+      "id": "package_caches",
+      "name": "Package manager caches",
+      "risk": "safe",
+      "regenerates": true,
+      "clean": "delete",
+      "note": "Downloaded packages kept for reuse. Re-downloaded when needed.",
+      "how_to_clean": "npm cache clean --force; brew cleanup --prune=all; pnpm store prune",
+      "kind": "paths",
+      "paths": [
+        "~/.npm/_cacache",
+        "~/Library/Caches/Homebrew",
+        "~/Library/Caches/pip",
+        "~/Library/Caches/Yarn",
+        "~/Library/Caches/pnpm",
+        "~/Library/pnpm/store",
+        "~/.cargo/registry/cache",
+        "~/.gradle/caches",
+        "~/Library/Caches/CocoaPods",
+        "~/Library/Caches/go-build"
+      ]
+    },
+    {
+      "id": "app_caches",
+      "name": "App caches",
+      "risk": "safe",
+      "regenerates": true,
+      "clean": "delete",
+      "note": "Per-app caches. Quit the app first; next launch is a bit slower.",
+      "how_to_clean": "Quit apps, then delete folders inside ~/Library/Caches",
+      "kind": "paths",
+      "paths": [
+        "~/Library/Caches"
+      ]
+    },
+    {
+      "id": "logs",
+      "name": "Logs and crash reports",
+      "risk": "safe",
+      "regenerates": true,
+      "clean": "delete",
+      "note": "App logs and crash reports.",
+      "how_to_clean": "rm -rf ~/Library/Logs/*",
+      "kind": "paths",
+      "paths": [
+        "~/Library/Logs"
+      ]
+    },
+    {
+      "id": "trash",
+      "name": "Trash",
+      "risk": "safe",
+      "regenerates": false,
+      "clean": "manual",
+      "note": "Already deleted. Emptying it is permanent.",
+      "how_to_clean": "Finder → Empty Trash",
+      "kind": "paths",
+      "paths": [
+        "~/.Trash"
+      ]
+    },
+    {
+      "id": "device_firmware",
+      "name": "iPhone/iPad firmware downloads",
+      "risk": "safe",
+      "regenerates": true,
+      "clean": "delete",
+      "note": "Restore images. Downloaded again if you ever restore a device.",
+      "how_to_clean": "Delete .ipsw files in these folders",
+      "kind": "paths",
+      "paths": [
+        "~/Library/iTunes/iPhone Software Updates",
+        "~/Library/iTunes/iPad Software Updates"
+      ]
+    },
+    {
+      "id": "ios_device_support",
+      "name": "Old device debug support",
+      "risk": "review",
+      "regenerates": true,
+      "clean": "delete",
+      "note": "One folder per iOS/watchOS version you've debugged on. Old versions are dead weight.",
+      "how_to_clean": "Delete version folders for devices you no longer use",
+      "kind": "paths",
+      "paths": [
+        "~/Library/Developer/Xcode/iOS DeviceSupport",
+        "~/Library/Developer/Xcode/watchOS DeviceSupport",
+        "~/Library/Developer/Xcode/tvOS DeviceSupport"
+      ]
+    },
+    {
+      "id": "simulators",
+      "name": "iOS simulators",
+      "risk": "review",
+      "regenerates": true,
+      "clean": "manual",
+      "note": "Simulator devices. Ones for removed runtimes are pure waste.",
+      "how_to_clean": "xcrun simctl delete unavailable",
+      "kind": "paths",
+      "paths": [
+        "~/Library/Developer/CoreSimulator/Devices",
+        "~/Library/Developer/CoreSimulator/Caches"
+      ]
+    },
+    {
+      "id": "xcode_archives",
+      "name": "Xcode archives",
+      "risk": "review",
+      "regenerates": false,
+      "clean": "trash",
+      "note": "Builds you submitted. Keep ones whose crash logs you may still need to read.",
+      "how_to_clean": "Xcode → Window → Organizer → Archives",
+      "kind": "paths",
+      "paths": [
+        "~/Library/Developer/Xcode/Archives"
+      ]
+    },
+    {
+      "id": "docker",
+      "name": "Docker disk image",
+      "risk": "review",
+      "regenerates": false,
+      "clean": "manual",
+      "note": "Images re-pull, but volumes hold data that does not come back.",
+      "how_to_clean": "docker system df; docker system prune",
+      "kind": "paths",
+      "paths": [
+        "~/Library/Containers/com.docker.docker"
+      ]
+    },
+    {
+      "id": "other_dot_caches",
+      "name": "Tool caches (~/.cache)",
+      "risk": "review",
+      "regenerates": true,
+      "clean": "delete",
+      "note": "Mixed tool caches. Can include downloaded AI models worth keeping.",
+      "how_to_clean": "Look inside first: du -sh ~/.cache/*",
+      "kind": "paths",
+      "paths": [
+        "~/.cache"
+      ]
+    },
+    {
+      "id": "mail_downloads",
+      "name": "Mail attachments",
+      "risk": "review",
+      "regenerates": false,
+      "clean": "trash",
+      "note": "Attachments Mail saved when you opened them.",
+      "how_to_clean": "Delete from Mail Downloads after checking",
+      "kind": "paths",
+      "paths": [
+        "~/Library/Containers/com.apple.mail/Data/Library/Mail Downloads"
+      ]
+    },
+    {
+      "id": "downloads_installers",
+      "name": "Installers in Downloads",
+      "risk": "review",
+      "regenerates": false,
+      "clean": "trash",
+      "note": "Disk images and installers, usually for apps you already installed.",
+      "how_to_clean": "Delete .dmg/.pkg files you no longer need",
+      "kind": "downloads",
+      "paths": [
+        "~/Downloads"
+      ],
+      "extensions": [
+        "dmg",
+        "pkg",
+        "iso",
+        "ipsw",
+        "xip"
+      ]
+    },
+    {
+      "id": "project_build_dirs",
+      "name": "Project dependencies & build output",
+      "risk": "review",
+      "regenerates": true,
+      "clean": "delete",
+      "note": "node_modules and Rust target/ folders. Rebuild with npm install / cargo build.",
+      "how_to_clean": "npx npkill, or cargo clean in each project",
+      "kind": "projects",
+      "paths": [
+        "~"
+      ]
+    },
+    {
+      "id": "ios_backups",
+      "name": "iPhone/iPad backups",
+      "risk": "keep",
+      "regenerates": false,
+      "clean": "manual",
+      "note": "May be your only backup of a device. Manage from Finder, not here.",
+      "how_to_clean": "Finder → your device → Manage Backups",
+      "kind": "paths",
+      "paths": [
+        "~/Library/Application Support/MobileSync/Backup"
+      ]
+    }
+  ]
+}

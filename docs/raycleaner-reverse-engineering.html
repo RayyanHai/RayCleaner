@@ -1,0 +1,436 @@
+<title>Cloning CleanMyMac</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: one 980px column on graph paper; white bordered cards, no shadows. */
+:root{
+  --bg:#f6f7f9; --grid:rgba(40,60,110,.07); --card:#ffffff; --border:#dfe3ea; --fg:#151a24; --muted:#5d6676;
+  --accent:#2f54d9; --accent-bg:#eaf0ff;
+  --red:#c42b2b; --red-bg:#fdeeee; --red-border:#f2c4c4;
+  --green:#1d7a46; --green-bg:#e8f6ee; --amber:#9a6200; --amber-bg:#fff4dc;
+  --chip:#eef1f6;
+  --display:"Bricolage Grotesque", "Avenir Next", system-ui, sans-serif;
+  --body:"IBM Plex Sans", -apple-system, "Segoe UI", sans-serif;
+  --mono:"IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f1218; --grid:rgba(140,165,230,.06); --card:#161b24; --border:#2a3240; --fg:#e7ebf2; --muted:#98a2b3;
+  --accent:#7d9bff; --accent-bg:#1b2440;
+  --red:#ff7b7b; --red-bg:#2a1517; --red-border:#5a2a2e;
+  --green:#5fd394; --green-bg:#12261b; --amber:#f0b94a; --amber-bg:#2a2112;
+  --chip:#202733; color-scheme:dark }}
+:root[data-theme="dark"]{
+  --bg:#0f1218; --grid:rgba(140,165,230,.06); --card:#161b24; --border:#2a3240; --fg:#e7ebf2; --muted:#98a2b3;
+  --accent:#7d9bff; --accent-bg:#1b2440;
+  --red:#ff7b7b; --red-bg:#2a1517; --red-border:#5a2a2e;
+  --green:#5fd394; --green-bg:#12261b; --amber:#f0b94a; --amber-bg:#2a2112;
+  --chip:#202733; color-scheme:dark }
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15.5px;line-height:1.6;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:22px 22px;}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.wrap{max-width:980px;margin:0 auto;padding-block:40px 80px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,6vw,54px);font-weight:800;line-height:1.05;letter-spacing:-.02em;margin-top:10px}
+h2{font-size:clamp(24px,3.6vw,31px);font-weight:800;line-height:1.15;letter-spacing:-.01em;margin-top:6px}
+h3{font-size:18px;font-weight:600}
+p{margin:0}
+.lede{color:var(--muted);font-size:17px;max-width:66ch;margin-top:14px}
+.hook{color:var(--muted);margin-top:6px;max-width:68ch}
+code,.mono{font-family:var(--mono);font-size:.88em}
+code{background:var(--chip);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.chip{font-family:var(--mono);font-size:12px;padding:4px 10px;border:1px solid var(--border);border-radius:999px;background:var(--card);color:var(--muted)}
+.chip b{color:var(--fg);font-weight:600}
+
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);margin:26px 0 8px;padding:10px 0;border-bottom:1px solid var(--border);
+  display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+nav a{font-family:var(--mono);font-size:12.5px;white-space:nowrap;text-decoration:none;color:var(--fg);padding:5px 11px;border:1px solid var(--border);border-radius:999px;background:var(--card)}
+nav a:hover,nav a:focus-visible{border-color:var(--accent);color:var(--accent);outline:none}
+
+section{padding-top:46px;scroll-margin-top:60px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:6px;padding:20px}
+.grid{display:grid;gap:12px;margin-top:20px}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (max-width:760px){.g3,.g2{grid-template-columns:1fr}}
+
+.stat .num{font-family:var(--display);font-weight:800;font-size:40px;line-height:1;letter-spacing:-.02em}
+.stat .lbl{font-family:var(--mono);font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-top:10px}
+.stat p{margin-top:8px;color:var(--muted);font-size:14.5px}
+.num.red{color:var(--red)} .num.green{color:var(--green)} .num.blue{color:var(--accent)}
+
+.rows{display:grid;gap:0;margin-top:12px}
+.row{display:grid;grid-template-columns:92px 1fr;gap:12px;padding:9px 0;border-top:1px dashed var(--border)}
+.row:first-child{border-top:none}
+.row .k{font-family:var(--mono);font-size:11.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);padding-top:3px}
+.row.trap .k,.row.trap .v{color:var(--red)}
+.row .v{min-width:0}
+
+.pill{display:inline-block;font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;padding:2px 8px;border-radius:999px;vertical-align:middle}
+.p-safe{background:var(--green-bg);color:var(--green)}
+.p-care{background:var(--amber-bg);color:var(--amber)}
+.p-no{background:var(--red-bg);color:var(--red)}
+.p-info{background:var(--accent-bg);color:var(--accent)}
+
+.warn{background:var(--red-bg);border:1px solid var(--red-border);border-radius:6px;padding:18px 20px;margin-top:20px}
+.warn .eyebrow{color:var(--red)}
+.warn ul{margin:8px 0 0;padding-left:20px}
+.warn li{margin:4px 0}
+
+.timeline{display:grid;gap:0;margin-top:20px;counter-reset:step}
+.step{display:grid;grid-template-columns:40px 1fr;gap:14px;position:relative;padding-bottom:16px}
+.step::before{counter-increment:step;content:counter(step);font-family:var(--mono);font-weight:600;font-size:13px;width:30px;height:30px;border-radius:50%;
+  display:grid;place-items:center;background:var(--card);border:1px solid var(--border);color:var(--accent);z-index:1}
+.step::after{content:"";position:absolute;left:15px;top:30px;bottom:0;width:1px;background:var(--border)}
+.step:last-child::after{display:none}
+.step .card{padding:14px 16px}
+.step p{color:var(--muted);font-size:14.5px;margin-top:4px}
+
+.tablewrap{overflow-x:auto;margin-top:20px;border:1px solid var(--border);border-radius:6px;background:var(--card)}
+table{border-collapse:collapse;width:100%;min-width:620px;font-size:14.5px}
+th,td{text-align:left;padding:11px 14px;border-top:1px solid var(--border);vertical-align:top}
+th{font-family:var(--mono);font-size:11.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:500;border-top:none;background:var(--chip)}
+
+/* explorer */
+.explorer{display:grid;grid-template-columns:260px minmax(0,1fr);gap:12px;margin-top:20px}
+@media (max-width:760px){.explorer{grid-template-columns:1fr}}
+.catlist{display:flex;flex-direction:column;gap:6px}
+@media (max-width:760px){.catlist{flex-direction:row;flex-wrap:wrap}}
+.cat{all:unset;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 12px;border:1px solid var(--border);border-radius:6px;background:var(--card);font-size:14px}
+.cat:hover{border-color:var(--accent)}
+.cat:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.cat[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-bg)}
+.cat .dot{width:9px;height:9px;border-radius:50%;flex:none}
+.d-safe{background:var(--green)} .d-care{background:var(--amber)} .d-no{background:var(--red)}
+.detail h3{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.cmd{display:block;margin-top:4px;background:var(--chip);border-radius:4px;padding:8px 10px;font-family:var(--mono);font-size:13px;overflow-x:auto;white-space:pre}
+
+/* slider */
+.slider-card{margin-top:20px}
+.slider-top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.bignum{font-family:var(--display);font-weight:800;font-size:46px;line-height:1}
+input[type=range]{width:100%;margin:18px 0 6px;accent-color:var(--accent)}
+.bar{height:14px;border-radius:4px;background:var(--chip);overflow:hidden;display:flex;border:1px solid var(--border)}
+.bar .used{background:var(--muted);opacity:.45}
+.bar .free{background:var(--green)}
+.scale{display:flex;justify-content:space-between;font-family:var(--mono);font-size:11px;color:var(--muted);margin-top:4px}
+.verdict{margin-top:16px;padding:14px 16px;border-radius:6px;border:1px solid var(--border)}
+.verdict.v-no{background:var(--red-bg);border-color:var(--red-border)}
+.verdict.v-mid{background:var(--amber-bg)}
+.verdict.v-ok{background:var(--green-bg)}
+
+/* dupes pipeline */
+.pipe{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:20px}
+@media (max-width:760px){.pipe{grid-template-columns:1fr 1fr}}
+.pipe .card{padding:14px}
+.pipe .n{font-family:var(--display);font-weight:800;font-size:28px;line-height:1}
+.pipe .t{font-family:var(--mono);font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-top:6px}
+.pipe p{font-size:13.5px;color:var(--muted);margin-top:6px}
+
+.oss{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:20px}
+@media (max-width:760px){.oss{grid-template-columns:1fr}}
+.oss .card h3{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.oss .card p{color:var(--muted);font-size:14.5px;margin-top:6px}
+.oss a{color:var(--accent)}
+footer{margin-top:56px;color:var(--muted);font-family:var(--mono);font-size:12px}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+</style>
+
+<div class="wrap">
+  <div class="eyebrow">RayCleaner · research · Nov 30, 2026</div>
+  <h1>Can you clone CleanMyMac?</h1>
+  <p class="lede">Yes, but not by reverse engineering it. Everything that makes it work is public macOS knowledge. Build your own from scratch (a "clean room" build) and you can open source it freely. Rip theirs apart and you can't.</p>
+  <div class="chips">
+    <span class="chip">project <b>RayCleaner</b></span>
+    <span class="chip">status <b>idea → plan</b></span>
+    <span class="chip">verdict <b>clean-room build</b></span>
+    <span class="chip">stack <b>Swift + SwiftUI</b></span>
+  </div>
+
+  <nav aria-label="Sections">
+    <a href="#verdict">Verdict</a>
+    <a href="#how">How it works</a>
+    <a href="#junk">Junk explorer</a>
+    <a href="#dupes">Duplicates</a>
+    <a href="#speed">Faster?</a>
+    <a href="#agent">AI layer</a>
+    <a href="#setbacks">Setbacks</a>
+    <a href="#oss">Already built</a>
+    <a href="#plan">Build plan</a>
+  </nav>
+
+  <!-- VERDICT -->
+  <section id="verdict">
+    <div class="eyebrow">01 · Verdict</div>
+    <h2>Reverse engineering costs you the open-source part, and buys you almost nothing.</h2>
+    <p class="hook">CleanMyMac's edge is a curated list of "what's safe to delete" plus a nice UI. No secret algorithm sits underneath it.</p>
+    <div class="grid g3">
+      <div class="card stat"><div class="num red">✗</div><div class="lbl">Decompile + publish</div><p>Their license bans reverse engineering. Code or rule lists lifted from their app and put on GitHub is copyright infringement, and they can take it down.</p></div>
+      <div class="card stat"><div class="num green">✓</div><div class="lbl">Clean-room build</div><p>You write your own code from public docs and your own testing. You own it, so you can license it however you want.</p></div>
+      <div class="card stat"><div class="num blue">5+</div><div class="lbl">Open-source cleaners exist</div><p>Projects that already do big pieces of this, which you can study or fork legally. See <a href="#oss" style="color:var(--accent)">Already built</a>.</p></div>
+    </div>
+
+    <div class="grid g2">
+      <div class="card">
+        <h3>If you reverse engineered it anyway</h3>
+        <div class="rows">
+          <div class="row"><div class="k">You'd get</div><div class="v">Compiled Swift/Obj-C you'd read in a disassembler like Hopper or Ghidra. Mostly UI code, a privileged helper tool, and calls to their license and update servers.</div></div>
+          <div class="row"><div class="k">You'd learn</div><div class="v">Which folders it scans. You can learn the same thing from Apple docs, forums, and the table below.</div></div>
+          <div class="row trap"><div class="k">Trap</div><div class="v">The valuable part, their rules database, comes from their servers and is likely encrypted. Bypassing that protection adds DMCA anti-circumvention trouble on top of the license problem.</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>The legal way to "learn from it"</h3>
+        <div class="rows">
+          <div class="row"><div class="k">Do</div><div class="v">Use the free trial and write down the categories it shows and how it groups things. Facts and ideas aren't copyrightable.</div></div>
+          <div class="row"><div class="k">Do</div><div class="v">Study the open-source cleaners. Read their license first.</div></div>
+          <div class="row trap"><div class="k">Trap</div><div class="v">Copying GPL code puts your whole project under GPL. That's fine if you're open sourcing anyway, but know it going in.</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="warn">
+      <div class="eyebrow">Don't do these</div>
+      <ul>
+        <li>Don't ship anything pulled out of their app: code, rule files, icons, sounds, or UI copy.</li>
+        <li>Don't use "CleanMyMac" or a look-alike name or logo for your project.</li>
+        <li>Don't crack or patch their license check. That's the clearest legal line you could cross.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- HOW -->
+  <section id="how">
+    <div class="eyebrow">02 · How it works</div>
+    <h2>A Mac cleaner is a file walker, a rules list, and a Trash button.</h2>
+    <p class="hook">Every scan, theirs included, runs these five steps.</p>
+    <div class="timeline">
+      <div class="step"><div class="card"><h3>Walk known places</h3><p>List folders like <code>~/Library/Caches</code>, Xcode build data, package-manager caches, Downloads. Use fast directory enumeration, not Finder.</p></div></div>
+      <div class="step"><div class="card"><h3>Match against rules</h3><p>Each rule says: this path pattern = this category, this risk level, and whether it comes back on its own. <b>This list is the product.</b></p></div></div>
+      <div class="step"><div class="card"><h3>Measure real size</h3><p>Count allocated size, not file length. Skip APFS clones and hard links, or you'll promise space you can't free.</p></div></div>
+      <div class="step"><div class="card"><h3>Show and let you pick</h3><p>Group by category, with safe items pre-checked and risky ones unchecked and explained.</p></div></div>
+      <div class="step"><div class="card"><h3>Move to Trash, not delete</h3><p>Use <code>FileManager.trashItem</code> so every click is undoable. Empty the Trash as a separate, deliberate step.</p></div></div>
+    </div>
+  </section>
+
+  <!-- JUNK EXPLORER -->
+  <section id="junk">
+    <div class="eyebrow">03 · Junk explorer · interactive</div>
+    <h2>Your biggest wins are probably dev caches, not "system junk."</h2>
+    <p class="hook">Click a category to see where it lives, whether it's safe, and how to clean it by hand today.</p>
+    <div class="explorer">
+      <div class="catlist" id="catlist" role="group" aria-label="Junk categories"></div>
+      <div class="card detail" id="detail" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <!-- DUPES -->
+  <section id="dupes">
+    <div class="eyebrow">04 · Duplicates</div>
+    <h2>Never hash every file. Narrow down by size first.</h2>
+    <p class="hook">A typical funnel for 500k files. Each stage throws out files that can't possibly match, so the expensive full hash only runs on a few.</p>
+    <div class="pipe">
+      <div class="card"><div class="n">500k</div><div class="t">All files</div><p>Skip tiny files (&lt;1 MB) and app bundles.</p></div>
+      <div class="card"><div class="n">40k</div><div class="t">Same size</div><p>Group by exact byte size. Unique sizes are out.</p></div>
+      <div class="card"><div class="n">6k</div><div class="t">Same first 4 KB</div><p>Quick hash of the start of each file.</p></div>
+      <div class="card"><div class="n">2k</div><div class="t">Same full hash</div><p>Full hash (BLAKE3 or xxHash). These are real dupes.</p></div>
+    </div>
+    <p class="hook" style="font-size:13px">Counts are illustrative, to show the shape of the funnel.</p>
+    <div class="grid g2">
+      <div class="card">
+        <h3>APFS clones</h3>
+        <div class="rows">
+          <div class="row"><div class="k">Spot it</div><div class="v">Two files with the same content that were copied with Finder on the same disk.</div></div>
+          <div class="row"><div class="k">Fact</div><div class="v">They share the same blocks on disk. The copy took up no extra space.</div></div>
+          <div class="row trap"><div class="k">Trap</div><div class="v">Deleting one frees ~0 bytes. Your app will say "freed 4 GB" and the disk won't change.</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>iCloud "Optimize Storage" files</h3>
+        <div class="rows">
+          <div class="row"><div class="k">Spot it</div><div class="v">Files in Desktop/Documents with a cloud icon. They're placeholders on disk.</div></div>
+          <div class="row"><div class="k">Fast path</div><div class="v">Check the file's "is downloaded" status and skip placeholders.</div></div>
+          <div class="row trap"><div class="k">Trap</div><div class="v">Hashing a placeholder downloads it, so your cleaner fills the disk while scanning.</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SPEED -->
+  <section id="speed">
+    <div class="eyebrow">05 · Will it run faster? · interactive</div>
+    <h2>Deleting files only speeds up a Mac whose disk is nearly full.</h2>
+    <p class="hook">Drag to your free space. On macOS: Apple menu → About This Mac → More Info → Storage.</p>
+    <div class="card slider-card">
+      <div class="slider-top">
+        <div><div class="eyebrow">Free space</div><div class="bignum" id="pct">8%</div></div>
+        <div style="text-align:right"><div class="eyebrow">On a 512 GB drive</div><div class="bignum" id="gb" style="font-size:32px">41 GB</div></div>
+      </div>
+      <label for="free" class="eyebrow" style="display:block;margin-top:10px">Free space slider</label>
+      <input type="range" id="free" min="1" max="60" value="8">
+      <div class="bar" aria-hidden="true"><div class="used" id="used"></div><div class="free" id="freebar"></div></div>
+      <div class="scale"><span>1%</span><span>10%</span><span>20%</span><span>60%</span></div>
+      <div class="verdict" id="verdict"></div>
+    </div>
+    <div class="grid g2">
+      <div class="card">
+        <h3>What actually slows a Mac</h3>
+        <div class="rows">
+          <div class="row"><div class="k">Real</div><div class="v">Login items and background helpers (<code>~/Library/LaunchAgents</code>, System Settings → General → Login Items).</div></div>
+          <div class="row"><div class="k">Real</div><div class="v">One app eating CPU or RAM. Activity Monitor shows it.</div></div>
+          <div class="row"><div class="k">Real</div><div class="v">A nearly full disk: no room for swap, updates, or snapshots.</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Snake oil you should skip</h3>
+        <div class="rows">
+          <div class="row trap"><div class="k">Myth</div><div class="v">"Free up RAM." macOS keeps RAM full on purpose and drops cache when needed. Purging it makes apps reload slower.</div></div>
+          <div class="row trap"><div class="k">Myth</div><div class="v">"Clean caches to speed up." Caches exist to make things fast. Clearing them makes the next launch slower.</div></div>
+          <div class="row trap"><div class="k">Myth</div><div class="v">"Remove language files." This breaks app code signatures, and the app may refuse to open.</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- AGENT -->
+  <section id="agent">
+    <div class="eyebrow">06 · AI layer</div>
+    <h2>Rules find the junk. The AI judges what you might not need. You press delete.</h2>
+    <p class="hook">This is the part CleanMyMac does poorly and where your version can be better.</p>
+    <div class="grid g3">
+      <div class="card"><span class="pill p-info">Rules</span><h3 style="margin-top:10px">Certain junk</h3><p class="hook" style="font-size:14.5px">Caches, logs, build data. Fixed paths, no guessing. Never route this through an AI.</p></div>
+      <div class="card"><span class="pill p-care">AI</span><h3 style="margin-top:10px">"Do you still need this?"</h3><p class="hook" style="font-size:14.5px">Installers you already ran, a 2-year-old project with 900 MB of <code>node_modules</code>, screen recordings never opened, duplicate exports.</p></div>
+      <div class="card"><span class="pill p-safe">You</span><h3 style="margin-top:10px">Final click</h3><p class="hook" style="font-size:14.5px">The AI writes a one-line reason per item. You approve in batches. It goes to Trash.</p></div>
+    </div>
+    <div class="grid g2">
+      <div class="card">
+        <h3>What to send the model</h3>
+        <div class="rows">
+          <div class="row"><div class="k">Send</div><div class="v">Path, size, type, created, last opened (Spotlight's "last used" date), and whether it's a git repo with uncommitted changes.</div></div>
+          <div class="row"><div class="k">Fast path</div><div class="v">Batch 200 items per call and ask for JSON: <code>{path, verdict, reason}</code>.</div></div>
+          <div class="row trap"><div class="k">Trap</div><div class="v">Never send file contents. File names alone can be private (tax PDFs, medical scans). Offer a local model option.</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>What the model may do</h3>
+        <div class="rows">
+          <div class="row"><div class="k">Allowed</div><div class="v">Rank, group, and explain. Suggest a new rule ("all <code>.dmg</code> in Downloads older than 30 days").</div></div>
+          <div class="row"><div class="k">Allowed</div><div class="v">Answer "what's eating my disk?" in plain English.</div></div>
+          <div class="row trap"><div class="k">Trap</div><div class="v">Giving it a shell or a delete tool. One bad guess on <code>~/Documents</code> and there's no undo.</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SETBACKS -->
+  <section id="setbacks">
+    <div class="eyebrow">07 · Setbacks</div>
+    <h2>The hard parts are macOS permissions and not deleting the wrong thing.</h2>
+    <p class="hook">None of these block you. Each one costs a few days the first time.</p>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Setback</th><th>What happens</th><th>Fix</th><th>Pain</th></tr></thead>
+        <tbody>
+          <tr><td>Full Disk Access</td><td>Without it, Mail, Safari, Messages and other apps' containers come back as "permission denied."</td><td>Detect it, then send the user to System Settings → Privacy & Security with a clear screen explaining why.</td><td><span class="pill p-care">Medium</span></td></tr>
+          <tr><td>System Integrity Protection</td><td>You can't touch <code>/System</code> or many root files, even as admin.</td><td>Don't try. Real junk is in your home folder anyway.</td><td><span class="pill p-safe">Low</span></td></tr>
+          <tr><td>No App Store</td><td>The App Store sandbox won't let you scan the whole disk.</td><td>Distribute outside it: sign with a Developer ID ($99/yr) and notarize, or build unsigned for yourself.</td><td><span class="pill p-safe">Low</span></td></tr>
+          <tr><td>"Purgeable" space</td><td>macOS counts some space as free that isn't yet. Your numbers won't match Finder's.</td><td>Read the system's "available for important usage" figure and show that one.</td><td><span class="pill p-care">Medium</span></td></tr>
+          <tr><td>Library bundles</td><td>Photos Library and Music Library are folders inside. Touching their insides corrupts them.</td><td>Treat any <code>.photoslibrary</code>-style bundle as one sealed file.</td><td><span class="pill p-no">High if missed</span></td></tr>
+          <tr><td>Time Machine snapshots</td><td>Space you "freed" stays used until local snapshots expire.</td><td>Show them with <code>tmutil listlocalsnapshots /</code>. macOS thins them on its own.</td><td><span class="pill p-safe">Low</span></td></tr>
+          <tr><td>Keeping rules current</td><td>Apps move their caches between versions. The rules list goes stale.</td><td>Keep rules in a JSON file in the repo so others can send fixes.</td><td><span class="pill p-care">Ongoing</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- OSS -->
+  <section id="oss">
+    <div class="eyebrow">08 · Already built</div>
+    <h2>Most of this already exists in the open. Stitch it together; don't start over.</h2>
+    <p class="hook">Read each project's license before you copy code from it.</p>
+    <div class="oss">
+      <div class="card"><h3>Mole <span class="pill p-info">CLI</span></h3><p>Terminal cleaner for macOS: deep clean, app uninstall, disk analyzer. Closest thing to an open CleanMyMac. Good source for rule ideas. <a href="https://github.com/tw93/Mole">github.com/tw93/Mole</a></p></div>
+      <div class="card"><h3>Pearcleaner <span class="pill p-info">Swift app</span></h3><p>Native app uninstaller that finds leftovers by bundle ID. Good reference for SwiftUI and Full Disk Access handling. <a href="https://github.com/alienator88/Pearcleaner">github.com/alienator88/Pearcleaner</a></p></div>
+      <div class="card"><h3>Czkawka <span class="pill p-info">Rust</span></h3><p>Duplicates, empty folders, big files, similar images. Shows the size → partial hash → full hash funnel. <a href="https://github.com/qarmin/czkawka">github.com/qarmin/czkawka</a></p></div>
+      <div class="card"><h3>fclones <span class="pill p-info">Rust CLI</span></h3><p>Very fast duplicate finder that knows about copy-on-write clones. Good reference for the clone trap. <a href="https://github.com/pkolaczk/fclones">github.com/pkolaczk/fclones</a></p></div>
+      <div class="card"><h3>GrandPerspective <span class="pill p-info">Mac app</span></h3><p>Treemap of disk usage. The "what's eating my disk" view. <a href="https://grandperspectiv.sourceforge.net">grandperspectiv.sourceforge.net</a></p></div>
+      <div class="card"><h3>ncdu / dust <span class="pill p-info">CLI</span></h3><p>Instant terminal disk usage. Use one today: <code>brew install ncdu</code> then <code>ncdu ~</code>.</p></div>
+    </div>
+  </section>
+
+  <!-- PLAN -->
+  <section id="plan">
+    <div class="eyebrow">09 · Build plan</div>
+    <h2>Ship a scanner that deletes nothing first. Add the delete button once you trust its numbers.</h2>
+    <p class="hook">Each phase is usable on its own.</p>
+    <div class="timeline">
+      <div class="step"><div class="card"><h3>v0 · Report-only scanner <span class="pill p-safe">Weekend</span></h3><p>Swift command-line tool. Walks the rule paths, prints sizes per category. Compare against <code>du</code> to check your math.</p></div></div>
+      <div class="step"><div class="card"><h3>v1 · Clean to Trash <span class="pill p-safe">1 week</span></h3><p>Rules in <code>rules.json</code> with risk levels. Only "safe" categories can be cleaned. Everything goes to Trash.</p></div></div>
+      <div class="step"><div class="card"><h3>v2 · Duplicates + big/old files <span class="pill p-care">1–2 weeks</span></h3><p>The hash funnel, with clone and iCloud checks. Spotlight for "not opened in a year."</p></div></div>
+      <div class="step"><div class="card"><h3>v3 · Menu bar app <span class="pill p-care">2 weeks</span></h3><p>SwiftUI front end, Full Disk Access onboarding, treemap, app uninstaller.</p></div></div>
+      <div class="step"><div class="card"><h3>v4 · AI review <span class="pill p-info">1 week</span></h3><p>Send metadata only. Get back verdicts and reasons. Approve in batches. Local model option.</p></div></div>
+    </div>
+  </section>
+
+  <footer>Not legal advice. Laws vary by country; if you plan to sell this, ask a lawyer about the license terms you agreed to.</footer>
+</div>
+
+<script>
+const CATS = [
+  {name:"Xcode build data", risk:"safe", where:"~/Library/Developer/Xcode/DerivedData", what:"Build products and indexes. Often 10–50 GB if you build iOS apps.", back:"Yes, on the next build (slower once).", cmd:"rm -rf ~/Library/Developer/Xcode/DerivedData/*"},
+  {name:"iOS simulators", risk:"safe", where:"~/Library/Developer/CoreSimulator", what:"Simulator devices, including ones for iOS versions you no longer have.", back:"Recreated by Xcode when needed.", cmd:"xcrun simctl delete unavailable"},
+  {name:"Package caches", risk:"safe", where:"~/.npm  ~/Library/Caches/pip  ~/Library/Caches/Homebrew  pnpm store", what:"Downloaded package tarballs kept for reuse.", back:"Yes, re-downloaded on next install.", cmd:"npm cache clean --force\nbrew cleanup --prune=all\npnpm store prune"},
+  {name:"Old node_modules", risk:"care", where:"Inside each project folder", what:"Dependencies for projects you haven't touched in months. Easily 200 MB–1 GB each.", back:"Yes, with npm install, if the lockfile is still there.", cmd:"npx npkill   # pick folders interactively"},
+  {name:"Docker", risk:"care", where:"~/Library/Containers/com.docker.docker", what:"One big disk image holding all images, containers, volumes.", back:"Images re-pull. Volumes hold data and do not come back.", cmd:"docker system prune      # leaves volumes\ndocker system df          # see what's big"},
+  {name:"App caches", risk:"safe", where:"~/Library/Caches", what:"Per-app caches: browsers, Spotify, Slack, etc.", back:"Yes. Quit the app first, expect a slower next launch.", cmd:"# quit apps, then remove per-app folders inside\nopen ~/Library/Caches"},
+  {name:"Logs", risk:"safe", where:"~/Library/Logs", what:"Crash reports and app logs.", back:"New ones get written.", cmd:"rm -rf ~/Library/Logs/*"},
+  {name:"Downloads installers", risk:"care", where:"~/Downloads/*.dmg  *.pkg  *.zip", what:"Installers for apps you already installed.", back:"Only if you re-download them.", cmd:"find ~/Downloads \\( -name '*.dmg' -o -name '*.pkg' \\) -mtime +30"},
+  {name:"App leftovers", risk:"care", where:"~/Library/Application Support/<App>\n~/Library/Preferences/<bundle id>.plist\n~/Library/Containers  ~/Library/Group Containers", what:"Files left behind after you drag an app to Trash.", back:"No. Only remove for apps that are gone.", cmd:"# match by bundle ID, e.g.\nls ~/Library/Containers | grep -i spotify"},
+  {name:"iPhone backups", risk:"no", where:"~/Library/Application Support/MobileSync/Backup", what:"Full device backups. Can be 50+ GB.", back:"No. This may be your only backup.", cmd:"# manage in Finder → your iPhone → Manage Backups"},
+  {name:"Photos / Music library", risk:"no", where:"~/Pictures/Photos Library.photoslibrary", what:"Looks like a folder, acts like a database.", back:"No. Editing its insides can corrupt the whole library.", cmd:"# never touch from a cleaner. Use Photos itself."},
+  {name:"System folders", risk:"no", where:"/System  /private/var/folders  /usr", what:"OS files and live temp files for running apps.", back:"Deleting live temp files can crash apps. /System is locked anyway.", cmd:"# don't. macOS cleans /private/var/folders on reboot."}
+];
+const RISK = {safe:["Safe","p-safe","d-safe"], care:["Check first","p-care","d-care"], no:["Don't touch","p-no","d-no"]};
+const list = document.getElementById('catlist'), detail = document.getElementById('detail');
+function esc(s){return s.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]))}
+function show(i){
+  const c = CATS[i], r = RISK[c.risk];
+  [...list.children].forEach((b,j)=>b.setAttribute('aria-pressed', j===i ? 'true':'false'));
+  detail.innerHTML = `<h3>${esc(c.name)} <span class="pill ${r[1]}">${r[0]}</span></h3>
+  <div class="rows">
+    <div class="row"><div class="k">Where</div><div class="v"><span class="cmd">${esc(c.where)}</span></div></div>
+    <div class="row"><div class="k">What</div><div class="v">${esc(c.what)}</div></div>
+    <div class="row ${c.risk==='no'?'trap':''}"><div class="k">Comes back?</div><div class="v">${esc(c.back)}</div></div>
+    <div class="row"><div class="k">By hand</div><div class="v"><span class="cmd">${esc(c.cmd)}</span></div></div>
+  </div>`;
+}
+CATS.forEach((c,i)=>{
+  const b = document.createElement('button');
+  b.className='cat'; b.type='button';
+  b.innerHTML = `<span>${esc(c.name)}</span><span class="dot ${RISK[c.risk][2]}"></span>`;
+  b.addEventListener('click',()=>show(i));
+  list.appendChild(b);
+});
+show(0);
+
+const s = document.getElementById('free');
+function upd(){
+  const v = +s.value;
+  document.getElementById('pct').textContent = v+'%';
+  document.getElementById('gb').textContent = Math.round(512*v/100)+' GB';
+  document.getElementById('used').style.width = (100-v)+'%';
+  document.getElementById('freebar').style.width = v+'%';
+  const el = document.getElementById('verdict');
+  if (v < 10){ el.className='verdict v-no'; el.innerHTML='<b>Yes, cleaning will help.</b> macOS needs room for swap memory, updates, and snapshots. Below ~10% free you get beachballs, failed updates, and "disk almost full" warnings. Clean now.'; }
+  else if (v < 20){ el.className='verdict v-mid'; el.innerHTML='<b>A little.</b> You\'re fine day to day, but a big Xcode build or OS update can push you into the red. Cleaning buys headroom, not speed.'; }
+  else { el.className='verdict v-ok'; el.innerHTML='<b>No speed change.</b> Free space above ~20% doesn\'t make anything faster. If the Mac feels slow, check login items and Activity Monitor instead.'; }
+}
+s.addEventListener('input',upd); upd();
+</script>

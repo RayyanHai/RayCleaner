@@ -1,0 +1,12 @@
+[package]
+name = "rc-app"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+rc-core = { version = "0.1.0", path = "../rc-core" }
+tauri = "2.13.0"
+
+[build-dependencies]
+tauri-build = "2.8.0"

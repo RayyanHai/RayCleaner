@@ -1,0 +1,13 @@
+[package]
+name = "rc-cli"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+clap = { version = "4.6.10", features = ["derive"] }
+rc-core = { version = "0.1.0", path = "../rc-core" }
+serde_json = "1.0.154"
+
+[[bin]]
+name = "rc"
+path = "src/main.rs"

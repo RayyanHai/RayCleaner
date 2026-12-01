@@ -1,0 +1,436 @@
+<title>RayCleaner Feature Map</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: one 980px column on graph paper; white bordered cards, no shadows. */
+:root{
+  --bg:#f6f7f9; --grid:rgba(40,60,110,.07); --card:#ffffff; --border:#dfe3ea; --fg:#151a24; --muted:#5d6676;
+  --accent:#2f54d9; --accent-bg:#eaf0ff;
+  --red:#c42b2b; --red-bg:#fdeeee; --red-border:#f2c4c4;
+  --green:#1d7a46; --green-bg:#e8f6ee; --amber:#9a6200; --amber-bg:#fff4dc;
+  --violet:#7444c9; --violet-bg:#f2ecfd;
+  --chip:#eef1f6;
+  --app-bg:#12141c; --app-side:#191c27; --app-fg:#e9ecf5; --app-muted:#8b93a7; --app-line:#2a2f3e;
+  --display:"Bricolage Grotesque", "Avenir Next", system-ui, sans-serif;
+  --body:"IBM Plex Sans", -apple-system, "Segoe UI", sans-serif;
+  --mono:"IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f1218; --grid:rgba(140,165,230,.06); --card:#161b24; --border:#2a3240; --fg:#e7ebf2; --muted:#98a2b3;
+  --accent:#7d9bff; --accent-bg:#1b2440;
+  --red:#ff7b7b; --red-bg:#2a1517; --red-border:#5a2a2e;
+  --green:#5fd394; --green-bg:#12261b; --amber:#f0b94a; --amber-bg:#2a2112;
+  --violet:#b69aff; --violet-bg:#231b3a;
+  --chip:#202733; --app-bg:#0b0d13; --app-side:#121520; --app-line:#252a38; color-scheme:dark }}
+:root[data-theme="dark"]{
+  --bg:#0f1218; --grid:rgba(140,165,230,.06); --card:#161b24; --border:#2a3240; --fg:#e7ebf2; --muted:#98a2b3;
+  --accent:#7d9bff; --accent-bg:#1b2440;
+  --red:#ff7b7b; --red-bg:#2a1517; --red-border:#5a2a2e;
+  --green:#5fd394; --green-bg:#12261b; --amber:#f0b94a; --amber-bg:#2a2112;
+  --violet:#b69aff; --violet-bg:#231b3a;
+  --chip:#202733; --app-bg:#0b0d13; --app-side:#121520; --app-line:#252a38; color-scheme:dark }
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15.5px;line-height:1.6;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:22px 22px;}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.wrap{max-width:980px;margin:0 auto;padding-block:40px 80px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,6vw,54px);font-weight:800;line-height:1.05;letter-spacing:-.02em;margin-top:10px}
+h2{font-size:clamp(24px,3.6vw,31px);font-weight:800;line-height:1.15;letter-spacing:-.01em;margin-top:6px}
+h3{font-size:18px;font-weight:600}
+p{margin:0}
+.lede{color:var(--muted);font-size:17px;max-width:66ch;margin-top:14px}
+.hook{color:var(--muted);margin-top:6px;max-width:68ch}
+code{font-family:var(--mono);font-size:.86em;background:var(--chip);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.chip{font-family:var(--mono);font-size:12px;padding:4px 10px;border:1px solid var(--border);border-radius:999px;background:var(--card);color:var(--muted)}
+.chip b{color:var(--fg);font-weight:600}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);margin:26px 0 8px;padding:10px 0;border-bottom:1px solid var(--border);
+  display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+nav a{font-family:var(--mono);font-size:12.5px;white-space:nowrap;text-decoration:none;color:var(--fg);padding:5px 11px;border:1px solid var(--border);border-radius:999px;background:var(--card)}
+nav a:hover,nav a:focus-visible{border-color:var(--accent);color:var(--accent);outline:none}
+section{padding-top:46px;scroll-margin-top:60px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:6px;padding:20px}
+.grid{display:grid;gap:12px;margin-top:20px}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (max-width:760px){.g3,.g2{grid-template-columns:1fr}}
+.stat .num{font-family:var(--display);font-weight:800;font-size:40px;line-height:1;letter-spacing:-.02em}
+.stat .lbl{font-family:var(--mono);font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-top:10px}
+.stat p{margin-top:8px;color:var(--muted);font-size:14.5px}
+.rows{display:grid;margin-top:12px}
+.row{display:grid;grid-template-columns:92px 1fr;gap:12px;padding:9px 0;border-top:1px dashed var(--border)}
+.row:first-child{border-top:none}
+.row .k{font-family:var(--mono);font-size:11.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);padding-top:3px}
+.row .v{min-width:0}
+.row.trap .k,.row.trap .v{color:var(--red)}
+.pill{display:inline-block;font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;padding:2px 8px;border-radius:999px;vertical-align:middle;white-space:nowrap}
+.p-mvp{background:var(--green-bg);color:var(--green)}
+.p-v2{background:var(--accent-bg);color:var(--accent)}
+.p-later{background:var(--amber-bg);color:var(--amber)}
+.p-skip{background:var(--red-bg);color:var(--red)}
+.p-new{background:var(--violet-bg);color:var(--violet)}
+.warn{background:var(--red-bg);border:1px solid var(--red-border);border-radius:6px;padding:18px 20px;margin-top:20px}
+.warn .eyebrow{color:var(--red)}
+.warn ul{margin:8px 0 0;padding-left:20px}
+.warn li{margin:4px 0}
+
+/* app mock */
+.mockwrap{overflow-x:auto;margin-top:20px;border-radius:10px}
+.mock{min-width:760px;background:var(--app-bg);color:var(--app-fg);border-radius:10px;border:1px solid var(--app-line);overflow:hidden;font-size:13px}
+.mock .bar{display:flex;align-items:center;gap:7px;padding:10px 14px;border-bottom:1px solid var(--app-line)}
+.mock .bar i{width:11px;height:11px;border-radius:50%;display:inline-block}
+.mock .bar .t{margin-left:10px;font-family:var(--mono);font-size:11.5px;color:var(--app-muted)}
+.mock .body{display:grid;grid-template-columns:180px 1fr 250px;min-height:380px}
+.mock .side{background:var(--app-side);border-right:1px solid var(--app-line);padding:12px 8px;display:flex;flex-direction:column;gap:2px}
+.mock .side button{all:unset;cursor:pointer;padding:7px 10px;border-radius:6px;color:var(--app-muted);display:flex;justify-content:space-between}
+.mock .side button[aria-pressed="true"]{background:#2a3350;color:#fff}
+.mock .side button:focus-visible{outline:2px solid #7d9bff}
+.mock .side .sec{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#5f677b;padding:10px 10px 4px}
+.mock .main{padding:18px;display:flex;flex-direction:column;gap:14px}
+.mock .center{display:flex;gap:20px;align-items:center}
+.mock .ringlbl{font-family:var(--display);font-weight:800;font-size:30px;line-height:1}
+.mock .sub{color:var(--app-muted);font-size:12px}
+.mock .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.mock .tile{border:1px solid var(--app-line);border-radius:8px;padding:10px}
+.mock .tile b{font-family:var(--display);font-size:18px;display:block}
+.mock .bigbtn{align-self:flex-start;background:linear-gradient(135deg,#4f7bff,#8a5cff);color:#fff;border-radius:999px;padding:9px 20px;font-weight:600}
+.mock .review{border-left:1px solid var(--app-line);padding:14px;display:flex;flex-direction:column;gap:8px}
+.mock .rv{border:1px solid var(--app-line);border-radius:8px;padding:9px 10px}
+.mock .rv .r1{display:flex;justify-content:space-between;gap:8px}
+.mock .rv .why{color:var(--app-muted);font-size:11.5px;margin-top:3px}
+.mock .tag{font-family:var(--mono);font-size:9.5px;padding:1px 6px;border-radius:999px;background:#2b2147;color:#c3a8ff}
+.mock .tag.g{background:#15301f;color:#6fe0a0}
+.legend{display:flex;flex-direction:column;gap:5px;font-size:12px}
+.legend span{display:flex;align-items:center;gap:7px}
+.legend i{width:9px;height:9px;border-radius:2px;display:inline-block}
+
+/* feature board */
+.filters{display:flex;flex-wrap:wrap;gap:6px;margin-top:20px}
+.filters button{all:unset;cursor:pointer;font-family:var(--mono);font-size:12.5px;padding:5px 12px;border:1px solid var(--border);border-radius:999px;background:var(--card)}
+.filters button[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.filters button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.board{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:12px;margin-top:12px}
+@media (max-width:760px){.board{grid-template-columns:1fr}}
+.flist{display:flex;flex-direction:column;gap:6px}
+.feat{all:unset;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--border);border-radius:6px;background:var(--card);font-size:14.5px}
+.feat:hover{border-color:var(--accent)}
+.feat[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-bg)}
+.feat:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.fdetail{position:sticky;top:70px;align-self:start}
+.fdetail h3{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.count{font-family:var(--mono);font-size:12px;color:var(--muted);margin-top:10px}
+
+/* arch */
+.arch{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;align-items:stretch;gap:10px;margin-top:20px}
+@media (max-width:760px){.arch{grid-template-columns:1fr}.arch .arrow{transform:rotate(90deg);justify-self:center}}
+.arch .arrow{align-self:center;font-family:var(--mono);color:var(--muted);font-size:20px}
+.arch .card h3{font-size:16px}
+.arch ul{margin:8px 0 0;padding-left:18px;color:var(--muted);font-size:14px}
+.tablewrap{overflow-x:auto;margin-top:20px;border:1px solid var(--border);border-radius:6px;background:var(--card)}
+table{border-collapse:collapse;width:100%;min-width:600px;font-size:14.5px}
+th,td{text-align:left;padding:10px 14px;border-top:1px solid var(--border);vertical-align:top}
+th{font-family:var(--mono);font-size:11.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:500;border-top:none;background:var(--chip)}
+.timeline{display:grid;margin-top:20px;counter-reset:step}
+.step{display:grid;grid-template-columns:40px 1fr;gap:14px;position:relative;padding-bottom:16px}
+.step::before{counter-increment:step;content:counter(step);font-family:var(--mono);font-weight:600;font-size:13px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--card);border:1px solid var(--border);color:var(--accent);z-index:1}
+.step::after{content:"";position:absolute;left:15px;top:30px;bottom:0;width:1px;background:var(--border)}
+.step:last-child::after{display:none}
+.step .card{padding:14px 16px}
+.step p{color:var(--muted);font-size:14.5px;margin-top:4px}
+footer{margin-top:56px;color:var(--muted);font-family:var(--mono);font-size:12px}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+</style>
+
+<div class="wrap">
+  <div class="eyebrow">RayCleaner · product plan · Nov 30, 2026</div>
+  <h1>RayCleaner Feature Map</h1>
+  <p class="lede">Your MVP is one loop: scan, see what's eating space, clean the easy stuff in one click, and review the rest with AI reasons. Everything else from CleanMyMac goes in later versions, and a few of its features aren't worth copying.</p>
+  <div class="chips">
+    <span class="chip">core <b>Rust</b></span>
+    <span class="chip">shell <b>Tauri 2</b></span>
+    <span class="chip">MVP <b>storage only</b></span>
+    <span class="chip">features mapped <b id="totalchip">—</b></span>
+  </div>
+
+  <nav aria-label="Sections">
+    <a href="#mvp">MVP</a>
+    <a href="#mock">App shape</a>
+    <a href="#features">All features</a>
+    <a href="#hardware">Old hardware</a>
+    <a href="#stack">Rust stack</a>
+    <a href="#traps">Traps</a>
+    <a href="#roadmap">Roadmap</a>
+  </nav>
+
+  <!-- MVP -->
+  <section id="mvp">
+    <div class="eyebrow">01 · MVP</div>
+    <h2>Four screens make the MVP: Scan, Space Map, Quick Clean, Review.</h2>
+    <p class="hook">Each one answers a single question you'd ask about your disk.</p>
+    <div class="grid g2">
+      <div class="card"><span class="pill p-mvp">MVP</span><h3 style="margin-top:8px">Scan</h3>
+        <div class="rows">
+          <div class="row"><div class="k">Answers</div><div class="v">"How full am I, and how much can I get back?"</div></div>
+          <div class="row"><div class="k">Does</div><div class="v">Parallel walk of your home folder with live progress. Results cached so the next scan only rechecks what changed.</div></div>
+        </div></div>
+      <div class="card"><span class="pill p-mvp">MVP</span><h3 style="margin-top:8px">Space Map</h3>
+        <div class="rows">
+          <div class="row"><div class="k">Answers</div><div class="v">"What's taking my storage?"</div></div>
+          <div class="row"><div class="k">Does</div><div class="v">Sunburst or treemap you click into, folder by folder. Right-click to reveal in Finder or send to Review.</div></div>
+        </div></div>
+      <div class="card"><span class="pill p-mvp">MVP</span><h3 style="margin-top:8px">Quick Clean</h3>
+        <div class="rows">
+          <div class="row"><div class="k">Answers</div><div class="v">"What can I delete with zero thought?"</div></div>
+          <div class="row"><div class="k">Does</div><div class="v">Rules-only: caches, logs, build data, package caches, Trash. Pre-checked, one button, goes to Trash.</div></div>
+        </div></div>
+      <div class="card"><span class="pill p-mvp">MVP</span><h3 style="margin-top:8px">Review</h3>
+        <div class="rows">
+          <div class="row"><div class="k">Answers</div><div class="v">"What do I probably not need?"</div></div>
+          <div class="row"><div class="k">Does</div><div class="v">Duplicates, similar photos, big old files, old hardware leftovers, stale projects. Each with an AI reason. Nothing pre-checked.</div></div>
+        </div></div>
+    </div>
+  </section>
+
+  <!-- MOCK -->
+  <section id="mock">
+    <div class="eyebrow">02 · App shape · interactive</div>
+    <h2>One window: sidebar, a big ring in the middle, the review queue on the right.</h2>
+    <p class="hook">A rough layout, not final design. Click the sidebar to see the center update. Scrolls sideways on a phone.</p>
+    <div class="mockwrap">
+      <div class="mock" role="img" aria-label="Mockup of the RayCleaner main window">
+        <div class="bar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><span class="t">RayCleaner — Macintosh HD</span></div>
+        <div class="body">
+          <div class="side" id="mockside">
+            <div class="sec">Storage</div>
+          </div>
+          <div class="main" id="mockmain"></div>
+          <div class="review">
+            <div class="sub" style="font-family:var(--mono);letter-spacing:.08em;text-transform:uppercase;font-size:10px">Needs your review · 7</div>
+            <div class="rv"><div class="r1"><span>47 similar photos</span><span class="tag">AI</span></div><div class="why">Burst shots from Mar 2024. Keep the sharpest of each set.</div></div>
+            <div class="rv"><div class="r1"><span>iOS 16 device support</span><span class="tag">AI</span></div><div class="why">For an iPhone that hasn't connected since 2023. 4.1 GB.</div></div>
+            <div class="rv"><div class="r1"><span>old-portfolio/</span><span class="tag">AI</span></div><div class="why">Untouched 19 months, git is clean, 1.2 GB of node_modules.</div></div>
+            <div class="rv"><div class="r1"><span>Xcode build data</span><span class="tag g">SAFE</span></div><div class="why">Rebuilds on next compile. 18.4 GB.</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="hook" style="font-size:13px">Numbers in the mock are made up.</p>
+  </section>
+
+  <!-- FEATURES -->
+  <section id="features">
+    <div class="eyebrow">03 · All features · interactive</div>
+    <h2>Copy about half of CleanMyMac's ideas, skip the scareware, and add the dev-focused ones it lacks.</h2>
+    <p class="hook">Filter by phase, then click a feature for how it works in Rust and its trap. Purple = ideas CleanMyMac doesn't really have.</p>
+    <div class="filters" id="filters" role="group" aria-label="Filter features"></div>
+    <div class="board">
+      <div class="flist" id="flist"></div>
+      <div class="card fdetail" id="fdetail" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <!-- HARDWARE -->
+  <section id="hardware">
+    <div class="eyebrow">04 · Old hardware</div>
+    <h2>"Old hardware stuff" lives in five known places, so rules find it and AI only explains it.</h2>
+    <p class="hook">The rules do the finding, and the AI adds context like "last connected 2023."</p>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Leftover</th><th>Where</th><th>How you know it's old</th><th>Phase</th></tr></thead>
+        <tbody>
+          <tr><td>iPhone/iPad debug support</td><td><code>~/Library/Developer/Xcode/iOS DeviceSupport</code></td><td>Folder named by iOS version; older than any device you still use</td><td><span class="pill p-mvp">MVP</span></td></tr>
+          <tr><td>Watch debug support</td><td><code>~/Library/Developer/Xcode/watchOS DeviceSupport</code></td><td>Same, by watchOS version</td><td><span class="pill p-mvp">MVP</span></td></tr>
+          <tr><td>Old simulator runtimes</td><td><code>xcrun simctl runtime list</code></td><td>Runtimes for iOS versions you no longer target</td><td><span class="pill p-mvp">MVP</span></td></tr>
+          <tr><td>Device backups</td><td><code>~/Library/Application Support/MobileSync/Backup</code></td><td>Backup's info file names the device and its last backup date</td><td><span class="pill p-mvp">MVP · review only</span></td></tr>
+          <tr><td>Firmware downloads</td><td><code>~/Library/iTunes/*Software Updates</code>, stray <code>.ipsw</code></td><td>Restore images for old devices</td><td><span class="pill p-mvp">MVP</span></td></tr>
+          <tr><td>Printer/scanner drivers</td><td><code>/Library/Printers</code></td><td>Drivers for printers not in System Settings → Printers</td><td><span class="pill p-later">Later · needs admin</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- STACK -->
+  <section id="stack">
+    <div class="eyebrow">05 · Rust stack</div>
+    <h2>Use Tauri: a Rust engine with a web front end gets you the cool UI fastest.</h2>
+    <p class="hook">Pure-Rust GUI kits (egui, iced, gpui) are fun but slow you down on polished charts and animation.</p>
+    <div class="arch">
+      <div class="card"><h3>rc-core <span class="pill p-v2">Rust lib</span></h3><ul><li>Scanner (parallel walk)</li><li>Rules engine (JSON)</li><li>Duplicates + similar photos</li><li>Move to Trash + history</li><li>Scan cache (SQLite)</li></ul></div>
+      <div class="arrow">→</div>
+      <div class="card"><h3>Tauri app <span class="pill p-v2">Rust</span></h3><ul><li>Commands: scan, clean, undo</li><li>Streams progress events</li><li>AI module (metadata only)</li><li>Permissions check</li><li>Also ships <code>rc</code> CLI</li></ul></div>
+      <div class="arrow">→</div>
+      <div class="card"><h3>UI <span class="pill p-v2">Svelte or React</span></h3><ul><li>Ring + sunburst (D3)</li><li>Review queue</li><li>Animations</li><li>Light/dark, vibrancy</li></ul></div>
+    </div>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Job</th><th>Crate</th><th>Why</th></tr></thead>
+        <tbody>
+          <tr><td>Walk the disk fast</td><td><code>jwalk</code> + <code>rayon</code></td><td>Parallel directory walking; uses all cores.</td></tr>
+          <tr><td>Hash for duplicates</td><td><code>blake3</code>, <code>xxhash-rust</code></td><td>xxHash for the quick first-4 KB pass, BLAKE3 for the full hash.</td></tr>
+          <tr><td>Similar photos</td><td><code>image_hasher</code></td><td>Perceptual hashes: finds near-identical shots, not just exact copies.</td></tr>
+          <tr><td>Move to Trash</td><td><code>trash</code></td><td>Uses the real macOS Trash, so "Put Back" works.</td></tr>
+          <tr><td>macOS file facts</td><td><code>objc2-foundation</code></td><td>Real allocated size, iCloud download status, last-opened date.</td></tr>
+          <tr><td>Cache + history</td><td><code>rusqlite</code></td><td>Instant rescans and a "what did I delete" log.</td></tr>
+          <tr><td>AI calls</td><td><code>reqwest</code> + <code>serde_json</code></td><td>Batch file metadata to an LLM, get JSON verdicts back.</td></tr>
+          <tr><td>Live stats (v2)</td><td><code>sysinfo</code></td><td>CPU, RAM, disk for a menu bar widget.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- TRAPS -->
+  <section id="traps">
+    <div class="eyebrow">06 · Traps</div>
+    <h2>Two Mac-specific problems will bite a Rust app that a Swift app gets for free.</h2>
+    <p class="hook">Plan for these from day one.</p>
+    <div class="grid g2">
+      <div class="card"><h3>Full Disk Access resets on rebuild</h3>
+        <div class="rows">
+          <div class="row"><div class="k">Spot it</div><div class="v">You grant access, rebuild, and suddenly Mail and Messages folders say "permission denied" again.</div></div>
+          <div class="row"><div class="k">Why</div><div class="v">macOS ties the grant to the app's code signature. Unsigned dev builds get a new one each build.</div></div>
+          <div class="row"><div class="k">Fix</div><div class="v">Sign dev builds with a stable certificate (a free Apple Development cert works locally). Developer ID ($99/yr) only when you ship.</div></div>
+        </div></div>
+      <div class="card"><h3>Photos duplicates aren't files</h3>
+        <div class="rows">
+          <div class="row"><div class="k">Spot it</div><div class="v">Your duplicate photos are inside the Photos Library, not loose in a folder.</div></div>
+          <div class="row"><div class="k">Fix</div><div class="v">Read and delete through Apple's Photos framework (PhotoKit), via a small Swift helper or <code>objc2</code>. macOS shows its own confirm dialog and moves them to Recently Deleted.</div></div>
+          <div class="row trap"><div class="k">Trap</div><div class="v">Deleting files inside <code>.photoslibrary</code> corrupts the library. MVP: handle loose photos in folders only; Photos Library in v2.</div></div>
+        </div></div>
+    </div>
+    <div class="warn">
+      <div class="eyebrow">Don't build these</div>
+      <ul>
+        <li>A "free up RAM" button. It makes the Mac slower, and it's the feature that gives cleaner apps a scammy reputation.</li>
+        <li>Scary red "your Mac is at risk!" popups or fake problem counts to push people to click.</li>
+        <li>Automatic deletes on a schedule. Scans can be scheduled; deleting always waits for a click.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ROADMAP -->
+  <section id="roadmap">
+    <div class="eyebrow">07 · Roadmap</div>
+    <h2>Build the engine as a CLI first, so you trust its numbers before you draw them.</h2>
+    <p class="hook">Rough weeks for one person working part-time.</p>
+    <div class="timeline">
+      <div class="step"><div class="card"><h3>Engine + CLI <span class="pill p-mvp">wk 1–2</span></h3><p><code>rc scan</code> prints sizes per category and matches <code>du</code>. Rules in JSON. No deleting.</p></div></div>
+      <div class="step"><div class="card"><h3>Tauri shell + Space Map <span class="pill p-mvp">wk 3–4</span></h3><p>Scan with live progress, ring chart, clickable sunburst, reveal in Finder.</p></div></div>
+      <div class="step"><div class="card"><h3>Quick Clean + history <span class="pill p-mvp">wk 5</span></h3><p>One-click Trash for safe rules. History log with undo (Put Back).</p></div></div>
+      <div class="step"><div class="card"><h3>Review: dupes, big/old, hardware <span class="pill p-mvp">wk 6–7</span></h3><p>Hash funnel, similar photos in folders, old hardware table above, stale projects.</p></div></div>
+      <div class="step"><div class="card"><h3>AI reasons <span class="pill p-mvp">wk 8</span></h3><p>Metadata-only batches, JSON verdicts, reasons in the Review list. Bring-your-own API key or a local model.</p></div></div>
+      <div class="step"><div class="card"><h3>v2 <span class="pill p-v2">after MVP</span></h3><p>Uninstaller, login items, Photos Library, menu bar widget, growth tracking.</p></div></div>
+    </div>
+  </section>
+
+  <footer>Feature names describe ideas, not CleanMyMac's code or design. Build your own UI; don't copy their screens.</footer>
+</div>
+
+<script>
+const F = [
+  // MVP
+  {n:"Smart scan", p:"mvp", cmm:true, what:"One button runs every storage check and shows a total you can get back.", how:"Fan out scanner, rules and dupes in parallel with rayon; stream progress to the UI as Tauri events.", trap:"Promising more space than you free. Count allocated size and skip clones."},
+  {n:"Space map (sunburst / treemap)", p:"mvp", cmm:true, what:"Visual breakdown of every folder by size. Click to zoom in.", how:"Core builds a size tree; send the top few levels to the UI, load deeper levels on click.", trap:"Sending a million-node tree to the web UI freezes it. Collapse anything under ~0.5% into \"other\"."},
+  {n:"System & app junk", p:"mvp", cmm:true, what:"Caches, logs, temp files across apps.", how:"JSON rules: path pattern → category, risk, regenerates?", trap:"Cleaning caches of running apps. Check if the app is open first."},
+  {n:"Trash bins", p:"mvp", cmm:true, what:"Your Trash plus hidden Trash folders on external drives.", how:"~/.Trash and /Volumes/*/.Trashes/<uid>.", trap:"Emptying Trash is the one permanent delete. Make it its own confirm step."},
+  {n:"Large & old files", p:"mvp", cmm:true, what:"Files over 500 MB or not opened in a year.", how:"Size from the walk; last-opened date from Spotlight metadata via objc2.", trap:"Last-opened date is missing on some files. Fall back to modified date and say so."},
+  {n:"Duplicates", p:"mvp", cmm:true, what:"Exact copies of files anywhere in your home folder.", how:"Size → xxHash of first 4 KB → BLAKE3 full hash.", trap:"APFS clones free 0 bytes; iCloud placeholders download when hashed."},
+  {n:"Similar photos", p:"mvp", cmm:true, what:"Near-identical shots, bursts, edited copies.", how:"image_hasher perceptual hash, group by small distance, pick sharpest as keeper.", trap:"MVP covers loose image folders only. Photos Library needs PhotoKit (v2)."},
+  {n:"Dev junk cleaner", p:"mvp", cmm:false, what:"Xcode build data, simulators, node_modules, Rust target/, Gradle, Docker, pip, Homebrew.", how:"Rules plus project detection: a folder with package.json and node_modules, Cargo.toml and target/.", trap:"Deleting node_modules in a project with no lockfile. Check for one first."},
+  {n:"Stale project finder", p:"mvp", cmm:false, what:"Projects you haven't touched in months, with their rebuildable weight.", how:"Git last-commit date + file mtimes; git2 crate for status.", trap:"Projects with uncommitted changes. Flag them; never pre-check."},
+  {n:"AI review reasons", p:"mvp", cmm:false, what:"One-line \"why you might not need this\" for each review item.", how:"Batch 200 items of metadata to an LLM, get {path, verdict, reason} JSON.", trap:"Sending file contents or letting the model delete. Metadata in, suggestions out."},
+  {n:"Cleanup history + undo", p:"mvp", cmm:false, what:"Log of everything moved to Trash, with one-click Put Back.", how:"SQLite table of original path → Trash path.", trap:"Trash gets emptied and undo silently fails. Check the file still exists before showing Undo."},
+  // V2
+  {n:"App uninstaller + leftovers", p:"v2", cmm:true, what:"Remove an app and the support files, prefs and containers it leaves behind.", how:"Read bundle ID from Info.plist, match it across ~/Library folders.", trap:"Matching on app name alone catches other apps' files. Match on bundle ID."},
+  {n:"Login items & background helpers", p:"v2", cmm:true, what:"See and disable what starts at login. The one real speed win.", how:"List ~/Library/LaunchAgents and the system's login items; disable with launchctl.", trap:"Disabling Apple or security-tool agents. Only show third-party ones by default."},
+  {n:"Photos Library duplicates", p:"v2", cmm:true, what:"Similar and duplicate shots inside Photos.", how:"Small Swift helper or objc2 bindings for PhotoKit.", trap:"Never touch files inside .photoslibrary directly."},
+  {n:"Mail attachments", p:"v2", cmm:true, what:"Downloaded attachments stored by Mail.", how:"Mail Downloads folder inside Mail's container; needs Full Disk Access.", trap:"Some are the only local copy if the mail server deleted the message."},
+  {n:"Menu bar monitor", p:"v2", cmm:true, what:"Disk free, CPU, RAM, battery at a glance; alert when disk is near full.", how:"Tauri tray icon + sysinfo crate.", trap:"Polling too often drains battery. Every 5–10 s is plenty."},
+  {n:"Growth tracking", p:"v2", cmm:false, what:"\"Your disk grew 12 GB this week, mostly Docker.\"", how:"Compare scan snapshots in SQLite.", trap:"None big; just keep snapshot size small (folder totals, not every file)."},
+  {n:"Scheduled scans", p:"v2", cmm:true, what:"Weekly scan with a notification of what's reclaimable.", how:"A launchd agent that runs the CLI.", trap:"Never auto-delete. Scan only."},
+  {n:"Open rules repo", p:"v2", cmm:false, what:"Community-maintained cleanup rules in JSON, like a public version of their database.", how:"rules.json in GitHub, app checks for updates.", trap:"A bad community rule deletes user data. Review PRs; new rules start as review-only."},
+  // LATER
+  {n:"App updater", p:"later", cmm:true, what:"Show apps with updates available.", how:"Read Sparkle feed URLs from apps, plus brew outdated and mas.", trap:"Lots of edge cases per app. Big effort for small win."},
+  {n:"Maintenance tasks", p:"later", cmm:true, what:"Rebuild Spotlight index, flush DNS, thin snapshots.", how:"Shell out to mdutil, dscacheutil, tmutil with admin rights.", trap:"Needs a privileged helper. Most users never need these."},
+  {n:"Browser privacy cleanup", p:"later", cmm:true, what:"Clear history, cookies per browser.", how:"Edit each browser's SQLite files while it's closed.", trap:"Wiping logins people wanted to keep. Off by default."},
+  {n:"Cloud storage cleanup", p:"later", cmm:true, what:"Free local copies of iCloud/Dropbox/Drive files.", how:"Ask each provider to evict local copies.", trap:"Easy to mistake \"remove download\" for \"delete from cloud\"."},
+  {n:"Secure shredder", p:"later", cmm:true, what:"Overwrite files before delete.", how:"—", trap:"Pointless on SSDs with FileVault; overwriting doesn't hit the same cells. Skip unless asked."},
+  // SKIP
+  {n:"\"Free up RAM\"", p:"skip", cmm:true, what:"Purges memory caches.", how:"—", trap:"Makes the Mac slower. Pure marketing."},
+  {n:"Malware scanner", p:"skip", cmm:true, what:"Scan for known malware.", how:"Needs a signature database you'd have to maintain.", trap:"A weak scanner gives false confidence. macOS XProtect already does this."},
+  {n:"Remove language files", p:"skip", cmm:true, what:"Strip unused translations from apps.", how:"—", trap:"Breaks app signatures; apps may refuse to open."}
+];
+const PH = {mvp:["MVP","p-mvp"], v2:["v2","p-v2"], later:["Later","p-later"], skip:["Skip","p-skip"]};
+const esc = s => s.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+const flist = document.getElementById('flist'), fdet = document.getElementById('fdetail'), fil = document.getElementById('filters');
+let cur = 'mvp', sel = 0;
+document.getElementById('totalchip').textContent = F.length;
+function detail(i){
+  sel = i; const f = F[i];
+  fdet.innerHTML = `<h3>${esc(f.n)} <span class="pill ${PH[f.p][1]}">${PH[f.p][0]}</span> ${f.cmm ? '' : '<span class="pill p-new">New idea</span>'}</h3>
+  <div class="rows">
+    <div class="row"><div class="k">What</div><div class="v">${esc(f.what)}</div></div>
+    <div class="row"><div class="k">In Rust</div><div class="v">${esc(f.how)}</div></div>
+    <div class="row trap"><div class="k">Trap</div><div class="v">${esc(f.trap)}</div></div>
+  </div>`;
+  [...flist.children].forEach(b=>b.setAttribute('aria-pressed', +b.dataset.i===i ? 'true':'false'));
+}
+function render(){
+  flist.innerHTML='';
+  const items = F.map((f,i)=>({f,i})).filter(x=>cur==='all'||x.f.p===cur);
+  items.forEach(({f,i})=>{
+    const b=document.createElement('button'); b.className='feat'; b.type='button'; b.dataset.i=i;
+    b.innerHTML=`<span>${esc(f.n)}</span><span>${f.cmm?'':'<span class="pill p-new">New</span> '}<span class="pill ${PH[f.p][1]}">${PH[f.p][0]}</span></span>`;
+    b.addEventListener('click',()=>detail(i)); flist.appendChild(b);
+  });
+  if (items.length) detail(items[0].i);
+  [...fil.children].forEach(b=>b.setAttribute('aria-pressed', b.dataset.p===cur?'true':'false'));
+}
+[['mvp','MVP'],['v2','v2'],['later','Later'],['skip','Skip'],['all','All']].forEach(([p,l])=>{
+  const n = p==='all'?F.length:F.filter(f=>f.p===p).length;
+  const b=document.createElement('button'); b.type='button'; b.dataset.p=p; b.textContent=`${l} · ${n}`;
+  b.addEventListener('click',()=>{cur=p;render();}); fil.appendChild(b);
+});
+render();
+
+// mock
+const VIEWS = {
+  "Smart Scan": `<div class="center">
+      <svg width="150" height="150" viewBox="0 0 150 150" aria-hidden="true">
+        <circle cx="75" cy="75" r="60" fill="none" stroke="#252a38" stroke-width="16"/>
+        <circle cx="75" cy="75" r="60" fill="none" stroke="#4f7bff" stroke-width="16" stroke-dasharray="155 377" transform="rotate(-90 75 75)"/>
+        <circle cx="75" cy="75" r="60" fill="none" stroke="#8a5cff" stroke-width="16" stroke-dasharray="70 377" stroke-dashoffset="-155" transform="rotate(-90 75 75)"/>
+        <circle cx="75" cy="75" r="60" fill="none" stroke="#3ccf8e" stroke-width="16" stroke-dasharray="45 377" stroke-dashoffset="-225" transform="rotate(-90 75 75)"/>
+        <circle cx="75" cy="75" r="60" fill="none" stroke="#f0b94a" stroke-width="16" stroke-dasharray="60 377" stroke-dashoffset="-270" transform="rotate(-90 75 75)"/>
+      </svg>
+      <div><div class="ringlbl">38.6 GB</div><div class="sub">can be freed · 61 GB free of 494 GB</div>
+        <div class="legend" style="margin-top:12px"><span><i style="background:#4f7bff"></i>Apps & documents</span><span><i style="background:#8a5cff"></i>Developer</span><span><i style="background:#3ccf8e"></i>Photos & media</span><span><i style="background:#f0b94a"></i>Reclaimable</span></div></div>
+    </div>
+    <div class="tiles"><div class="tile"><b>24.1 GB</b><span class="sub">Quick Clean</span></div><div class="tile"><b>9.8 GB</b><span class="sub">Duplicates</span></div><div class="tile"><b>4.7 GB</b><span class="sub">Old hardware</span></div></div>
+    <div class="bigbtn">Clean 24.1 GB</div>`,
+  "Space Map": `<div class="sub">Home › Library › Developer</div>
+    <svg viewBox="0 0 420 230" width="100%" aria-hidden="true">
+      <rect x="0" y="0" width="230" height="230" rx="4" fill="#4f7bff"/><text x="12" y="24" fill="#fff" font-size="13" font-family="IBM Plex Sans, sans-serif">Xcode · 31.2 GB</text>
+      <rect x="234" y="0" width="186" height="130" rx="4" fill="#8a5cff"/><text x="246" y="24" fill="#fff" font-size="13" font-family="IBM Plex Sans, sans-serif">CoreSimulator · 17 GB</text>
+      <rect x="234" y="134" width="110" height="96" rx="4" fill="#3ccf8e"/><text x="244" y="156" fill="#0b2216" font-size="12" font-family="IBM Plex Sans, sans-serif">Docker · 9 GB</text>
+      <rect x="348" y="134" width="72" height="96" rx="4" fill="#f0b94a"/><text x="356" y="156" fill="#2a1d00" font-size="11" font-family="IBM Plex Sans, sans-serif">other</text>
+    </svg>`,
+  "Quick Clean": `<div class="ringlbl">24.1 GB</div><div class="sub">All of this comes back on its own. Goes to Trash.</div>
+    <div class="tiles" style="grid-template-columns:1fr"><div class="tile">☑ Xcode build data <span class="sub" style="float:right">18.4 GB</span></div><div class="tile">☑ Package caches <span class="sub" style="float:right">3.9 GB</span></div><div class="tile">☑ App caches & logs <span class="sub" style="float:right">1.8 GB</span></div></div>
+    <div class="bigbtn">Move 24.1 GB to Trash</div>`,
+  "Review": `<div class="ringlbl">14.5 GB</div><div class="sub">Probably not needed. Nothing is selected until you choose.</div>
+    <div class="tiles"><div class="tile"><b>9.8 GB</b><span class="sub">Duplicates & similar</span></div><div class="tile"><b>4.7 GB</b><span class="sub">Old hardware</span></div><div class="tile"><b>3 projects</b><span class="sub">Stale</span></div></div>`,
+  "History": `<div class="sub">Everything RayCleaner moved to Trash</div>
+    <div class="tiles" style="grid-template-columns:1fr"><div class="tile">Today · Xcode build data · 18.4 GB <span class="sub" style="float:right">Put Back</span></div><div class="tile">Nov 22 · 31 duplicate PDFs · 820 MB <span class="sub" style="float:right">Put Back</span></div></div>`
+};
+const side = document.getElementById('mockside'), main = document.getElementById('mockmain');
+function mv(name){ main.innerHTML = VIEWS[name]; [...side.querySelectorAll('button')].forEach(b=>b.setAttribute('aria-pressed', b.dataset.v===name?'true':'false')); }
+Object.keys(VIEWS).forEach(k=>{ const b=document.createElement('button'); b.type='button'; b.dataset.v=k; b.textContent=k; b.addEventListener('click',()=>mv(k)); side.appendChild(b); });
+mv("Smart Scan");
+</script>

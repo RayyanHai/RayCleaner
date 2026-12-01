@@ -1,0 +1,191 @@
+<title>RayCleaner First Cleanup</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: one 980px column on graph paper; cleanup batches as bordered cards with a live total. */
+:root{
+  --bg:#f6f7f9; --grid:rgba(40,60,110,.07); --card:#ffffff; --border:#dfe3ea; --fg:#151a24; --muted:#5d6676;
+  --accent:#2f54d9; --accent-bg:#eaf0ff; --red:#c42b2b; --red-bg:#fdeeee; --red-border:#f2c4c4;
+  --green:#1d7a46; --green-bg:#e8f6ee; --amber:#9a6200; --amber-bg:#fff4dc; --chip:#eef1f6; --track:#e6e9ef;
+  --display:"Bricolage Grotesque","Avenir Next",system-ui,sans-serif; --body:"IBM Plex Sans",-apple-system,"Segoe UI",sans-serif; --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f1218; --grid:rgba(140,165,230,.06); --card:#161b24; --border:#2a3240; --fg:#e7ebf2; --muted:#98a2b3;
+  --accent:#7d9bff; --accent-bg:#1b2440; --red:#ff7b7b; --red-bg:#2a1517; --red-border:#5a2a2e;
+  --green:#5fd394; --green-bg:#12261b; --amber:#f0b94a; --amber-bg:#2a2112; --chip:#202733; --track:#242b38; color-scheme:dark }}
+:root[data-theme="dark"]{
+  --bg:#0f1218; --grid:rgba(140,165,230,.06); --card:#161b24; --border:#2a3240; --fg:#e7ebf2; --muted:#98a2b3;
+  --accent:#7d9bff; --accent-bg:#1b2440; --red:#ff7b7b; --red-bg:#2a1517; --red-border:#5a2a2e;
+  --green:#5fd394; --green-bg:#12261b; --amber:#f0b94a; --amber-bg:#2a2112; --chip:#202733; --track:#242b38; color-scheme:dark }
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15.5px;line-height:1.6;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:22px 22px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.wrap{max-width:980px;margin:0 auto;padding-block:40px 80px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,6vw,50px);font-weight:800;line-height:1.05;letter-spacing:-.02em;margin-top:10px}
+h2{font-size:clamp(22px,3.4vw,29px);font-weight:800;line-height:1.15;margin-top:6px}
+h3{font-size:17px;font-weight:600}
+p{margin:0}
+.lede{color:var(--muted);font-size:17px;max-width:66ch;margin-top:14px}
+.hook{color:var(--muted);margin-top:6px;max-width:68ch}
+code{font-family:var(--mono);font-size:.85em;background:var(--chip);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.chip{font-family:var(--mono);font-size:12px;padding:4px 10px;border:1px solid var(--border);border-radius:999px;background:var(--card);color:var(--muted)}
+.chip b{color:var(--fg)}
+section{padding-top:40px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:6px;padding:20px}
+.sticky{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding:12px 0;margin-top:22px;border-bottom:1px solid var(--border)}
+.meter{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media (max-width:640px){.meter{grid-template-columns:1fr 1fr}.meter>div:last-child{grid-column:1/-1}}
+.meter .num{font-family:var(--display);font-weight:800;font-size:32px;line-height:1;font-variant-numeric:tabular-nums}
+.meter .lbl{font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-top:6px}
+.track{height:12px;border-radius:4px;background:var(--track);margin-top:12px;position:relative;overflow:hidden;border:1px solid var(--border)}
+.track .now{position:absolute;left:0;top:0;bottom:0;background:var(--amber)}
+.track .gain{position:absolute;top:0;bottom:0;background:var(--green)}
+.track .line{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--red)}
+.scale{display:flex;justify-content:space-between;font-family:var(--mono);font-size:11px;color:var(--muted);margin-top:4px}
+.batch{margin-top:16px}
+.batch-head{display:flex;justify-content:space-between;gap:12px;align-items:baseline;flex-wrap:wrap}
+.pill{display:inline-block;font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;padding:2px 8px;border-radius:999px;vertical-align:middle;white-space:nowrap}
+.p-safe{background:var(--green-bg);color:var(--green)} .p-review{background:var(--accent-bg);color:var(--accent)} .p-ask{background:var(--amber-bg);color:var(--amber)} .p-skip{background:var(--red-bg);color:var(--red)}
+.items{margin-top:12px;display:grid}
+.item{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:12px;align-items:start;padding:11px 0;border-top:1px dashed var(--border)}
+.item:first-child{border-top:none}
+.item input{width:17px;height:17px;margin-top:3px;accent-color:var(--green)}
+.item label{min-width:0;cursor:pointer}
+.item .nm{font-weight:600}
+.item .why{color:var(--muted);font-size:14px;margin-top:2px}
+.item .sz{font-family:var(--mono);font-size:13.5px;font-variant-numeric:tabular-nums;white-space:nowrap;padding-top:2px}
+.item.off .nm,.item.off .sz{color:var(--muted)}
+.skip .item{grid-template-columns:minmax(0,1fr) auto}
+.warn{background:var(--red-bg);border:1px solid var(--red-border);border-radius:6px;padding:16px 20px;margin-top:20px}
+.warn .eyebrow{color:var(--red)}
+.warn ul{margin:8px 0 0;padding-left:20px}
+.copy{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px}
+.copy button{font-family:var(--mono);font-size:12.5px;padding:7px 14px;border-radius:999px;border:1px solid var(--border);background:var(--card);color:var(--fg);cursor:pointer}
+.copy button:hover{border-color:var(--accent);color:var(--accent)}
+.copy button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#reply{font-family:var(--mono);font-size:13px;background:var(--chip);padding:8px 10px;border-radius:4px;flex:1;min-width:0;overflow-wrap:anywhere;user-select:all}
+footer{margin-top:50px;color:var(--muted);font-family:var(--mono);font-size:12px}
+</style>
+
+<div class="wrap">
+  <div class="eyebrow">RayCleaner · first cleanup · Dec 1, 2026</div>
+  <h1>RayCleaner First Cleanup</h1>
+  <p class="lede">I went through your scan and checked each project's git status, lockfile, and last edit. My picks free about 6.9 GB with nothing you can't get back. Two bigger wins, Docker and the iPhone simulator, are your call.</p>
+  <div class="chips">
+    <span class="chip">reviewer <b>Claude</b></span>
+    <span class="chip">free now <b>12.3 GB · 5%</b></span>
+    <span class="chip">status <b>waiting for your OK</b></span>
+  </div>
+
+  <div class="sticky">
+    <div class="meter">
+      <div><div class="num" id="sel">0 GB</div><div class="lbl">Selected to free</div></div>
+      <div><div class="num" id="after">0 GB</div><div class="lbl">Free after</div></div>
+      <div><div class="num" id="pct">0%</div><div class="lbl">Disk free after</div></div>
+    </div>
+    <div class="track" aria-hidden="true"><div class="now" id="tnow"></div><div class="gain" id="tgain"></div><div class="line" style="left:33.3%"></div></div>
+    <div class="scale"><span>0%</span><span style="color:var(--red)">10% · where slowdowns start</span><span>30%</span></div>
+  </div>
+
+  <section>
+    <div class="eyebrow">How to use this</div>
+    <h2>Untick anything you want to keep, then paste the reply line into chat.</h2>
+    <p class="hook">This page can't delete anything. I only clean what you confirm in chat.</p>
+    <div id="batches"></div>
+    <div class="card" style="margin-top:16px">
+      <h3>Your reply</h3>
+      <div class="copy"><span id="reply"></span><button type="button" id="copybtn">Copy</button></div>
+    </div>
+  </section>
+
+  <section class="skip">
+    <div class="eyebrow">Left alone</div>
+    <h2>I'm not touching these, and here's why.</h2>
+    <div class="card batch"><div class="items" id="skips"></div></div>
+  </section>
+
+  <div class="warn">
+    <div class="eyebrow">How deleting works this time</div>
+    <ul>
+      <li>Your Trash can't be read without Full Disk Access, and Trash doesn't free space until emptied. So the picks here get deleted for real, not trashed.</li>
+      <li>That's why every pick is something a command recreates: <code>npm install</code>, or the tool rebuilds its own cache.</li>
+      <li>Caches go through each tool's own clean command where one exists, not <code>rm</code>.</li>
+    </ul>
+  </div>
+  <footer>Sizes from rc scan, Dec 1, 2026. Space used on disk.</footer>
+</div>
+
+<script>
+const TOTAL = 245.1, FREE = 12.3;
+const B = [
+  {id:"A", title:"Caches that rebuild themselves", tag:["Safe","p-safe"], items:[
+    {k:"npm",  n:"npm download cache", gb:0.81, on:true, why:"Packages npm already downloaded. Re-downloads as needed. Runs npm cache clean --force."},
+    {k:"uv",   n:"uv Python cache", gb:1.22, on:true, why:"Python packages uv cached. Runs uv cache clean."},
+    {k:"pnpm", n:"pnpm store (unused part)", gb:0.74, on:true, why:"Up to 743 MB. Runs pnpm store prune, which only drops packages no project uses."},
+    {k:"logs", n:"App logs", gb:0.33, on:true, why:"Old logs from JetBrains, Claude, Codex, Roblox, Zoom. Apps write new ones."}
+  ]},
+  {id:"B", title:"Stale node_modules", tag:["Review","p-review"], items:[
+    {k:"rackmind", n:"rackmind", gb:1.17, on:true, why:"Untouched 72 days. Git clean, has package-lock.json."},
+    {k:"tableshare", n:"receipt-split / TableShare Web", gb:1.04, on:true, why:"Untouched 72 days. Git clean, has lockfile."},
+    {k:"notchball", n:"NotchBall / longform", gb:0.97, on:true, why:"Untouched 55 days. Git clean, has lockfile."},
+    {k:"resource", n:"resource-board / client", gb:0.35, on:true, why:"Untouched 254 days. Git clean, has lockfile."},
+    {k:"muse", n:"HackTX / streaks / muse", gb:0.14, on:true, why:"Untouched 36 days. Git clean, has lockfile."},
+    {k:"concord", n:"HackTX / concord-offline-sync", gb:0.12, on:true, why:"Untouched 35 days. Git clean, has lockfile."}
+  ]},
+  {id:"C", title:"Bigger wins, your call", tag:["Ask","p-ask"], items:[
+    {k:"docker", n:"Docker disk image", gb:7.44, on:false, why:"Docker isn't running. If you still use it, I'll start it and prune unused images (volumes kept). If you don't, uninstalling frees all 7.4 GB."},
+    {k:"sim", n:"iPhone 17 Pro simulator", gb:2.36, on:false, why:"Your only simulator (iOS 26.1). Erasing resets its apps and data. Xcode can recreate it in a minute."}
+  ]}
+];
+const SKIPS = [
+  ["Chrome cache · 915 MB","Chrome is open. Clearing a running browser's cache can glitch it. Quit Chrome first if you want this."],
+  ["Codex runtimes · 1.3 GB","Codex is running and uses these."],
+  ["Active projects (lockdd, portfolio, Margin, QuikTimer…)","Touched recently or have uncommitted changes."],
+  ["rackmind/work/node-runtime · 179 MB","No lockfile and not in git, so it may not reinstall the same way."],
+  ["RayCleaner target/ · 1.6 GB","That's this project's build. You'd just rebuild it."],
+  ["Apple system caches (Siri voices, text understanding)","Small wins, owned by macOS services."]
+];
+const state = {};
+B.forEach(b=>b.items.forEach(i=>state[i.k]=i.on));
+const esc = s=>s.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+function draw(){
+  document.getElementById('batches').innerHTML = B.map(b=>{
+    const sum = b.items.reduce((s,i)=>s+i.gb,0);
+    return `<div class="card batch"><div class="batch-head"><h3>${b.id} · ${b.title} <span class="pill ${b.tag[1]}">${b.tag[0]}</span></h3><span class="eyebrow">${sum.toFixed(1)} GB</span></div>
+    <div class="items">${b.items.map(i=>`<div class="item ${state[i.k]?'':'off'}"><input type="checkbox" id="c-${i.k}" data-k="${i.k}" ${state[i.k]?'checked':''}><label for="c-${i.k}"><div class="nm">${esc(i.n)}</div><div class="why">${esc(i.why)}</div></label><div class="sz">${i.gb.toFixed(2)} GB</div></div>`).join('')}</div></div>`;
+  }).join('');
+  document.getElementById('skips').innerHTML = SKIPS.map(([n,w])=>`<div class="item"><div><div class="nm">${esc(n)}</div><div class="why">${esc(w)}</div></div><span class="pill p-skip">Keep</span></div>`).join('');
+  update();
+}
+function update(){
+  const all = B.flatMap(b=>b.items);
+  const sel = all.filter(i=>state[i.k]).reduce((s,i)=>s+i.gb,0);
+  const after = FREE + sel, pct = after/TOTAL*100;
+  document.getElementById('sel').textContent = sel.toFixed(1)+' GB';
+  document.getElementById('after').textContent = after.toFixed(1)+' GB';
+  const p = document.getElementById('pct'); p.textContent = pct.toFixed(0)+'%'; p.style.color = pct<10?'var(--red)':'var(--green)';
+  const scale = v => Math.min(v/30*100,100);
+  document.getElementById('tnow').style.width = scale(FREE/TOTAL*100)+'%';
+  const g = document.getElementById('tgain'); g.style.left = scale(FREE/TOTAL*100)+'%'; g.style.width = (scale(pct)-scale(FREE/TOTAL*100))+'%';
+  const off = all.filter(i=>!state[i.k] && (i.k!=='docker'&&i.k!=='sim')).map(i=>i.n);
+  const extra = ['docker','sim'].filter(k=>state[k]).map(k=>k==='docker'?'Docker prune':'erase simulator');
+  let r = 'Go with your picks';
+  if (off.length) r += ', but keep ' + off.join(', ');
+  if (extra.length) r += ', and also ' + extra.join(' + ');
+  document.getElementById('reply').textContent = r + '.';
+}
+document.addEventListener('change', e=>{ const k = e.target.dataset && e.target.dataset.k; if(!k) return; state[k]=e.target.checked; e.target.closest('.item').classList.toggle('off',!state[k]); update(); });
+document.getElementById('copybtn').addEventListener('click', async ()=>{
+  const t = document.getElementById('reply'), b = document.getElementById('copybtn');
+  try { await navigator.clipboard.writeText(t.textContent); b.textContent='Copied'; }
+  catch(_) { const r=document.createRange(); r.selectNodeContents(t); const s=getSelection(); s.removeAllRanges(); s.addRange(r); b.textContent='Selected, press ⌘C'; }
+  setTimeout(()=>b.textContent='Copy',1800);
+});
+draw();
+</script>

@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>RayCleaner</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{
+  --bg:#0e1017; --side:#141722; --panel:#171b27; --line:#262c3c; --fg:#e9ecf5; --muted:#8b93a7; --dim:#5f677b;
+  --blue:#5f8cff; --violet:#9669ff; --green:#3ccf8e; --amber:#f0b94a; --red:#ff6b6b;
+  --sel:#232b45;
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--fg);font-size:13.5px;-webkit-font-smoothing:antialiased;user-select:none;cursor:default}
+.app{display:grid;grid-template-columns:210px 1fr;height:100%}
+.side{background:var(--side);border-right:1px solid var(--line);padding:46px 10px 14px;display:flex;flex-direction:column;gap:2px}
+.drag{position:fixed;inset:0 0 auto 0;height:38px;z-index:1}
+.brand{font-weight:700;font-size:15px;padding:0 10px 14px;letter-spacing:-.01em}
+.brand span{background:linear-gradient(135deg,var(--blue),var(--violet));-webkit-background-clip:text;color:transparent}
+.sec{font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--dim);padding:12px 10px 4px}
+.nav{all:unset;display:flex;justify-content:space-between;align-items:center;padding:7px 10px;border-radius:7px;color:var(--muted)}
+.nav:hover{color:var(--fg)}
+.nav[aria-current="true"]{background:var(--sel);color:#fff}
+.nav:focus-visible{outline:2px solid var(--blue)}
+.nav .n{font-size:11.5px;color:var(--dim);font-variant-numeric:tabular-nums}
+.side .foot{margin-top:auto;font-size:11px;color:var(--dim);padding:0 10px;line-height:1.5}
+main{overflow:auto;padding:46px 34px 34px;position:relative}
+h1{font-size:24px;font-weight:700;margin:0;letter-spacing:-.02em}
+.sub{color:var(--muted);margin-top:4px}
+.hero{display:flex;gap:34px;align-items:center;margin-top:26px;flex-wrap:wrap}
+.big{font-size:44px;font-weight:800;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
+.legend{display:grid;gap:6px;margin-top:16px;font-size:12.5px}
+.legend span{display:flex;align-items:center;gap:8px;color:var(--muted)}
+.legend b{color:var(--fg);font-weight:600;margin-left:auto;padding-left:16px;font-variant-numeric:tabular-nums}
+.legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:26px}
+.tile{all:unset;border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:14px}
+button.tile:hover{border-color:#3a4566}
+.tile b{display:block;font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+.tile span{color:var(--muted);font-size:12px}
+.btn{all:unset;display:inline-flex;align-items:center;gap:8px;padding:10px 22px;border-radius:999px;font-weight:600;background:linear-gradient(135deg,#4f7bff,#8a5cff);color:#fff}
+.btn:hover{filter:brightness(1.08)}
+.btn:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.btn[disabled]{opacity:.45;filter:none}
+.btn.ghost{background:none;border:1px solid var(--line);color:var(--fg);padding:7px 14px;font-weight:500}
+.row-actions{display:flex;gap:10px;align-items:center;margin-top:24px;flex-wrap:wrap}
+.hint{color:var(--dim);font-size:12px}
+.banner{border:1px solid #5a3a1c;background:#2a1f12;color:#f3d29a;border-radius:10px;padding:12px 14px;margin-top:20px;font-size:12.5px;line-height:1.5}
+.banner.red{border-color:#5a2a2e;background:#2a1517;color:#ffc0c0}
+.cat{border:1px solid var(--line);background:var(--panel);border-radius:10px;margin-top:10px;overflow:hidden}
+.cat summary{list-style:none;display:grid;grid-template-columns:1fr auto;gap:4px 16px;padding:13px 16px;cursor:default}
+.cat summary::-webkit-details-marker{display:none}
+.cat summary:hover{background:#1b2030}
+.cat .nm{font-weight:600}
+.cat .sz{font-weight:700;font-variant-numeric:tabular-nums;text-align:right}
+.cat .note{color:var(--muted);font-size:12px;grid-column:1/-1}
+.items{border-top:1px solid var(--line)}
+.item{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:7px 16px;font-size:12.5px;border-top:1px solid #1e2331}
+.item:first-child{border-top:none}
+.item .p{min-width:0;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;direction:rtl;text-align:left}
+.item .s{font-variant-numeric:tabular-nums}
+.item .age{font-size:11px;color:var(--amber)}
+.link{all:unset;color:var(--blue);font-size:12px}
+.link:hover{text-decoration:underline}
+.how{padding:9px 16px;font-size:12px;color:var(--dim);border-top:1px solid var(--line)}
+.how code{font-family:"SF Mono",Menlo,monospace;color:var(--muted);user-select:text}
+.pill{font-size:10.5px;font-weight:600;padding:2px 8px;border-radius:999px;margin-left:8px;letter-spacing:.03em}
+.pill.safe{background:#15301f;color:#6fe0a0}.pill.review{background:#2b2147;color:#c3a8ff}.pill.keep{background:#3a1d20;color:#ff9b9b}
+.bars{margin-top:18px;display:grid;gap:4px}
+.bar{all:unset;box-sizing:border-box;width:100%;display:grid;grid-template-columns:minmax(0,1fr) 90px;gap:14px;align-items:center;padding:8px 12px;border-radius:8px}
+.bar:hover{background:var(--panel)}
+.bar>div{min-width:0}
+.cat summary{grid-template-columns:minmax(0,1fr) auto}
+.bar .track{height:6px;border-radius:3px;background:#1d2232;margin-top:6px;overflow:hidden}
+.bar .fill{height:100%;background:linear-gradient(90deg,var(--blue),var(--violet));border-radius:3px}
+.bar .s{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.crumbs{display:flex;gap:6px;align-items:center;margin-top:10px;flex-wrap:wrap;color:var(--muted)}
+.empty{margin-top:60px;text-align:center;color:var(--muted)}
+.spin{width:14px;height:14px;border-radius:50%;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;animation:sp 0.8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spin{animation:none}}
+.ck{appearance:none;-webkit-appearance:none;width:16px;height:16px;border:1.5px solid #46506b;border-radius:4px;margin:0;display:inline-grid;place-content:center;flex:none;background:#10131c}
+.ck:checked{background:var(--blue);border-color:var(--blue)}
+.ck:checked::after{content:"";width:8px;height:4px;border:2px solid #fff;border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
+.ck:indeterminate{background:var(--blue);border-color:var(--blue)}
+.ck:indeterminate::after{content:"";width:8px;height:2px;background:#fff}
+.ck:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.cat summary .nm{display:flex;align-items:center;gap:10px}
+.item.sel{grid-template-columns:16px minmax(0,1fr) auto auto}
+.tag{font-size:10.5px;padding:1px 7px;border-radius:999px;background:#3a2a12;color:var(--amber);white-space:nowrap}
+.tag.trash{background:#1b2640;color:#9fb8ff}.tag.manual{background:#262c3c;color:var(--muted)}
+.bar-sticky{position:sticky;bottom:-34px;margin:24px -34px -34px;padding:14px 34px;background:linear-gradient(180deg,rgba(14,16,23,0),var(--bg) 30%);display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.veil{position:fixed;inset:0;background:rgba(5,6,10,.66);display:grid;place-items:center;z-index:5}
+.modal{width:min(520px,92vw);max-height:80vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px 24px}
+.modal h2{margin:0 0 6px;font-size:18px}
+.modal .rows{display:grid;gap:8px;margin:16px 0}
+.modal .r{display:flex;justify-content:space-between;gap:12px;font-size:13px}
+.modal .r b{font-variant-numeric:tabular-nums}
+.modal .acts{display:flex;justify-content:flex-end;gap:10px;margin-top:18px}
+.btn.danger{background:linear-gradient(135deg,#ff5f6d,#d9365e)}
+.fails{margin-top:10px;font-size:12px;color:var(--muted);display:grid;gap:4px}
+.fails code{font-family:"SF Mono",Menlo,monospace;color:#ffc0c0;user-select:text}
+.done-big{font-size:40px;font-weight:800;letter-spacing:-.03em;color:var(--green);font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="drag" data-tauri-drag-region></div>
+<div class="app">
+  <aside class="side">
+    <div class="brand"><span>Ray</span>Cleaner</div>
+    <div class="sec">Storage</div>
+    <button class="nav" data-view="overview" aria-current="true">Overview</button>
+    <button class="nav" data-view="quick">Quick Clean <span class="n" id="n-quick"></span></button>
+    <button class="nav" data-view="review">Review <span class="n" id="n-review"></span></button>
+    <button class="nav" data-view="map">Space Map</button>
+    <div class="foot">Caches and build folders are deleted for good. Files that can&rsquo;t come back go to the Trash.</div>
+  </aside>
+  <main id="main"></main>
+</div>
+<div id="veil" class="veil" hidden><div class="modal" id="modal" role="dialog" aria-modal="true"></div></div>
+
+<script>
+const T = window.__TAURI__;
+const invoke = T ? T.core.invoke : null;
+let report = null, scanning = false, progress = '', view = 'overview', mapPath = '~', mapItems = null, mapLoading = false;
+let errorMsg = '';
+// Selection per category id.
+//  'all'  (Quick Clean): {mode:'all', on, off:Set(paths left out)}; open-app items start left out
+//  'pick' (Review):      {mode:'pick', picked:Set(paths)}; nothing starts picked
+let sel = {};
+let cleaning = null; // {stage:'checking'|'confirm'|'running'|'done', plan, result, current}
+
+const fmt = n => { const u=['B','KB','MB','GB','TB']; let v=n,i=0; while(v>=1000&&i<4){v/=1000;i++} return i===0?`${n} B`:`${v>=100?v.toFixed(0):v.toFixed(1)} ${u[i]}` };
+const esc = s => String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const $ = id => document.getElementById(id);
+const cleanable = c => c.risk !== 'keep' && c.clean !== 'manual';
+
+if (T) {
+  T.event.listen('scan-progress', e => { progress = e.payload; if (view==='overview') render(); });
+  T.event.listen('clean-progress', e => { if (cleaning && cleaning.stage!=='done') { cleaning.current = e.payload; renderModal(); } });
+}
+
+function resetSelection(){
+  sel = {};
+  for (const c of report.categories){
+    if (!cleanable(c) || c.bytes===0) continue;
+    if (c.risk==='safe') sel[c.id] = {mode:'all', on:true, off:new Set(c.items.filter(i=>i.in_use).map(i=>i.path))};
+    else sel[c.id] = {mode:'pick', picked:new Set()};
+  }
+}
+
+async function runScan(){
+  if (!invoke || scanning) return;
+  scanning = true; progress = 'Starting'; errorMsg = ''; render();
+  try { report = await invoke('scan'); resetSelection(); }
+  catch(e){ report = null; errorMsg = String(e); }
+  scanning = false; render();
+}
+
+// ---- selection maths ----
+function catSelBytes(c){
+  const s = sel[c.id]; if (!s) return 0;
+  if (s.mode==='all') return s.on ? Math.max(c.bytes - c.items.filter(i=>s.off.has(i.path)).reduce((a,i)=>a+i.bytes,0), 0) : 0;
+  return c.items.filter(i=>s.picked.has(i.path)).reduce((a,i)=>a+i.bytes,0);
+}
+function catState(c){ // 'on' | 'some' | 'off'
+  const s = sel[c.id]; if (!s) return 'off';
+  if (s.mode==='all') return !s.on ? 'off' : s.off.size ? 'some' : 'on';
+  const n = c.items.filter(i=>s.picked.has(i.path)).length;
+  return n===0 ? 'off' : n===c.items.length ? 'on' : 'some';
+}
+function itemOn(c,i){
+  const s = sel[c.id]; if (!s) return false;
+  return s.mode==='all' ? s.on && !s.off.has(i.path) : s.picked.has(i.path);
+}
+function viewCats(risks){ return report.categories.filter(c=>risks.includes(c.risk) && c.bytes>0).sort((a,b)=>b.bytes-a.bytes); }
+function targetsFor(risks){
+  const out = [];
+  for (const c of viewCats(risks)){
+    const s = sel[c.id]; if (!s) continue;
+    if (s.mode==='all'){
+      if (!s.on) continue;
+      out.push({rule:c.id, path:null, skip:[...s.off]});
+      // Open-app items the person ticked on purpose (whole-category cleans skip them).
+      for (const i of c.items) if (i.in_use && !s.off.has(i.path)) out.push({rule:c.id, path:i.path, skip:[]});
+    } else for (const p of s.picked) out.push({rule:c.id, path:p, skip:[]});
+  }
+  return out;
+}
+
+// ---- views ----
+function ring(r){
+  const d = r.disk, C = 2*Math.PI*70;
+  if (!d) return '';
+  const total = d.total, used = total - d.free;
+  const segs = [
+    [Math.max(used - r.quick_clean_bytes - r.review_bytes, 0), '#3b4460'],
+    [r.review_bytes, 'var(--violet)'],
+    [r.quick_clean_bytes, 'var(--green)'],
+  ];
+  let off = 0, arcs = '';
+  for (const [v,c] of segs){ const len = C*v/total; arcs += `<circle cx="90" cy="90" r="70" fill="none" stroke="${c}" stroke-width="20" stroke-dasharray="${len} ${C}" stroke-dashoffset="${-off}" transform="rotate(-90 90 90)"/>`; off += len; }
+  const pct = d.free*100/total;
+  return `<svg width="180" height="180" viewBox="0 0 180 180" role="img" aria-label="Disk usage">
+    <circle cx="90" cy="90" r="70" fill="none" stroke="#1d2232" stroke-width="20"/>${arcs}
+    <text x="90" y="86" text-anchor="middle" fill="${pct<10?'#ff6b6b':'#e9ecf5'}" font-size="24" font-weight="800">${pct.toFixed(0)}%</text>
+    <text x="90" y="106" text-anchor="middle" fill="#8b93a7" font-size="11">free</text></svg>`;
+}
+
+function overview(){
+  const err = errorMsg ? `<div class="banner red">${esc(errorMsg)}</div>` : '';
+  if (!report) return `<h1>Scan your Mac</h1><p class="sub">Finds caches, build leftovers, old installers and big project folders in your home folder. Scanning changes nothing.</p>
+    <div class="row-actions"><button class="btn" id="scanbtn" ${scanning?'disabled':''}>${scanning?'<span class="spin"></span> '+esc(progress)+'…':'Start scan'}</button></div>
+    ${err}${invoke?'':'<div class="banner red">Open this inside the RayCleaner app; the scan engine isn\'t available in a plain browser.</div>'}`;
+  const r = report, d = r.disk;
+  const low = d && d.free*100/d.total < 10;
+  return `<h1>Overview</h1><p class="sub">Scanned ${esc(r.home)} in ${(r.elapsed_ms/1000).toFixed(1)} s</p>
+    <div class="hero">${ring(r)}
+      <div><div class="big">${fmt(r.quick_clean_bytes)}</div><div class="sub">safe to clean now · plus ${fmt(r.review_bytes)} to review</div>
+        <div class="legend">
+          <span><i style="background:var(--green)"></i>Quick Clean<b>${fmt(r.quick_clean_bytes)}</b></span>
+          <span><i style="background:var(--violet)"></i>Review<b>${fmt(r.review_bytes)}</b></span>
+          <span><i style="background:#3b4460"></i>Everything else<b>${d?fmt(Math.max(d.total-d.free-r.quick_clean_bytes-r.review_bytes,0)):'—'}</b></span>
+          <span><i style="background:#1d2232"></i>Free<b>${d?fmt(d.free):'—'}</b></span>
+        </div></div></div>
+    ${low?`<div class="banner red"><b>Your disk is under 10% free.</b> macOS needs room for memory swap and updates; this is the one case where cleaning makes your Mac feel faster.</div>`:''}
+    ${err}
+    <div class="tiles">
+      <button class="tile" data-go="quick"><b>${fmt(r.quick_clean_bytes)}</b><span>Quick Clean · comes back on its own</span></button>
+      <button class="tile" data-go="review"><b>${fmt(r.review_bytes)}</b><span>Review · you decide</span></button>
+      <button class="tile" data-go="map"><b>Space Map</b><span>What's taking your storage</span></button>
+    </div>
+    ${r.denied.length?`<div class="banner"><b>Partial scan.</b> ${r.denied.length} folder${r.denied.length>1?'s':''} couldn't be read (${r.denied.slice(0,3).map(esc).join(', ')}). Give RayCleaner Full Disk Access in System Settings → Privacy & Security to include ${r.denied.length>1?'them':'it'}.</div>`:''}
+    <div class="row-actions"><button class="btn ghost" id="scanbtn" ${scanning?'disabled':''}>${scanning?'<span class="spin"></span> '+esc(progress)+'…':'Scan again'}</button></div>`;
+}
+
+function catList(risks, title, sub){
+  if (!report) return `<h1>${title}</h1><div class="empty">Run a scan from Overview first.</div>`;
+  const cats = viewCats(risks);
+  const total = cats.filter(c=>c.risk!=='keep').reduce((s,c)=>s+c.bytes,0);
+  const picked = cats.reduce((s,c)=>s+catSelBytes(c),0);
+  const nTargets = targetsFor(risks).length;
+  const body = cats.map(c=>{
+    const can = cleanable(c);
+    const st = catState(c);
+    const s = sel[c.id];
+    const box = can ? `<input type="checkbox" class="ck" data-cat="${esc(c.id)}" ${st==='on'?'checked':''} ${st==='some'?'data-ind="1"':''} aria-label="Select ${esc(c.name)}">` : '';
+    const tag = c.risk==='keep' ? '' : c.clean==='manual' ? '<span class="tag manual">clean by hand</span>' : c.clean==='trash' ? '<span class="tag trash">goes to Trash</span>' : '';
+    const dis = s && s.mode==='all' && !s.on;
+    const items = c.items.map(i=>{
+      const on = itemOn(c,i);
+      const ib = can ? `<input type="checkbox" class="ck" data-item="${esc(c.id)}" data-path="${esc(i.path)}" ${on?'checked':''} ${dis?'disabled':''} aria-label="Select ${esc(i.path)}">` : '';
+      const meta = i.in_use ? `<span class="tag">${esc(i.in_use)} is open</span>` : i.last_touched_days!=null ? `<span class="age">${i.last_touched_days} d untouched</span>` : '<span></span>';
+      return `<div class="item ${can?'sel':''}">${ib}<span class="p" title="${esc(i.path)}">&lrm;${esc(i.path)}</span>${meta}<span class="s">${fmt(i.bytes)} <button class="link" data-reveal="${esc(i.path)}">Show</button></span></div>`;
+    }).join('');
+    const more = c.item_count>c.items.length ? `<div class="item"><span class="p">…and ${c.item_count-c.items.length} smaller items${s&&s.mode==='all'?' (cleaned with the category)':''}</span></div>` : '';
+    return `<details class="cat" data-id="${esc(c.id)}"><summary><span class="nm">${box}<span>${esc(c.name)}</span><span class="pill ${c.risk}">${c.risk}</span>${tag}</span><span class="sz">${can&&st!=='off'&&st!=='on'?fmt(catSelBytes(c))+' of ':''}${fmt(c.bytes)}</span><span class="note">${esc(c.note)}</span></summary>
+      <div class="items">${items}${more}</div>
+      <div class="how">${can?'Or by hand':'How to clean'}: <code>${esc(c.how_to_clean)}</code></div></details>`;
+  }).join('');
+  const action = `<div class="bar-sticky"><button class="btn" data-clean="${risks.join(',')}" ${nTargets&&!cleaning?'':'disabled'}>Clean ${fmt(picked)}</button>
+    <span class="hint">${risks.includes('safe')?'Apps that are open keep their caches. ':'Tick items to clean. '}You'll confirm before anything is removed.</span></div>`;
+  return `<h1>${title} · ${fmt(total)}</h1><p class="sub">${sub}</p>${body}${action}`;
+}
+
+function spaceMap(){
+  if (!invoke) return `<h1>Space Map</h1><div class="empty">Open in the RayCleaner app.</div>`;
+  if (!mapItems && !mapLoading) loadMap(mapPath);
+  const parts = mapPath.split('/');
+  const crumbs = parts.map((p,i)=>`<button class="link" data-crumb="${esc(parts.slice(0,i+1).join('/'))}">${esc(p)}</button>`).join(' › ');
+  const max = mapItems && mapItems.length ? mapItems[0].bytes : 1;
+  const total = mapItems ? mapItems.reduce((s,i)=>s+i.bytes,0) : 0;
+  return `<h1>Space Map</h1><p class="sub">${mapItems?fmt(total)+' in this folder · click a folder to open it':'Measuring…'}</p>
+    <div class="crumbs">${crumbs}</div>
+    ${mapLoading?'<div class="empty"><span class="spin" style="display:inline-block"></span></div>':''}
+    <div class="bars">${(mapItems||[]).slice(0,40).map(i=>`<button class="bar" data-open="${esc(i.path)}"><div><div>${esc(i.path.split('/').pop())}</div><div class="track"><div class="fill" style="width:${Math.max(i.bytes/max*100,0.5)}%"></div></div></div><div class="s">${fmt(i.bytes)}</div></button>`).join('')}</div>`;
+}
+
+async function loadMap(p){
+  mapLoading = true; mapPath = p; mapItems = null; render();
+  try { mapItems = await invoke('top', { path: p }); } catch(e){ mapItems = []; }
+  mapLoading = false; render();
+}
+
+// ---- cleaning flow: check (dry run) → confirm → run → result ----
+async function startClean(risks){
+  const targets = targetsFor(risks);
+  if (!targets.length || !invoke) return;
+  cleaning = {stage:'checking', targets, current:''}; renderModal();
+  try { cleaning.plan = await invoke('clean', {targets, dryRun:true}); cleaning.stage = 'confirm'; }
+  catch(e){ cleaning.stage = 'done'; cleaning.result = null; cleaning.error = String(e); }
+  renderModal();
+}
+async function confirmClean(){
+  cleaning.stage = 'running'; cleaning.current = ''; renderModal();
+  try { cleaning.result = await invoke('clean', {targets:cleaning.targets, dryRun:false}); }
+  catch(e){ cleaning.error = String(e); }
+  cleaning.stage = 'done'; renderModal();
+}
+function failList(outcomes){
+  const f = outcomes.filter(o=>!o.ok);
+  if (!f.length) return '';
+  return `<div class="fails"><b style="color:var(--fg)">${f.length} item${f.length>1?'s':''} left alone</b>${f.slice(0,8).map(o=>`<div>${esc(o.path)}<br><code>${esc(o.error||'')}</code></div>`).join('')}${f.length>8?`<div>…and ${f.length-8} more</div>`:''}</div>`;
+}
+function renderModal(){
+  const v = $('veil'), m = $('modal');
+  if (!cleaning){ v.hidden = true; m.innerHTML=''; return; }
+  v.hidden = false;
+  const c = cleaning;
+  if (c.stage==='checking' || c.stage==='running'){
+    m.innerHTML = `<h2>${c.stage==='checking'?'Checking what you picked…':'Cleaning…'}</h2>
+      <p class="sub" style="display:flex;gap:10px;align-items:center"><span class="spin"></span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(c.current||'Starting')}</span></p>`;
+    return;
+  }
+  if (c.stage==='confirm'){
+    const p = c.plan, ok = p.outcomes.filter(o=>o.ok);
+    const del = ok.filter(o=>o.mode==='delete'), tr = ok.filter(o=>o.mode==='trash');
+    m.innerHTML = `<h2>Clean ${ok.length} item${ok.length===1?'':'s'}?</h2>
+      <p class="sub">Double-check, then confirm.</p>
+      <div class="rows">
+        ${del.length?`<div class="r"><span>Deleted for good · ${del.length} item${del.length>1?'s':''}</span><b>${fmt(p.freed_bytes)}</b></div>`:''}
+        ${tr.length?`<div class="r"><span>Moved to the Trash · ${tr.length} item${tr.length>1?'s':''}</span><b>${fmt(p.trashed_bytes)}</b></div>`:''}
+        ${p.skipped_in_use.length?`<div class="r"><span>Skipped because the app is open</span><b>${p.skipped_in_use.length}</b></div>`:''}
+      </div>
+      ${del.length?`<div class="banner red" style="margin-top:0"><b>Deleted items skip the Trash and can't be undone.</b> They come back on their own when needed: caches refill, <code>npm install</code> rebuilds node_modules.</div>`:''}
+      ${tr.length?`<div class="banner" style="margin-top:10px">Trashed items free space only after you empty the Trash.</div>`:''}
+      ${failList(p.outcomes)}
+      <div class="acts"><button class="btn ghost" data-modal="cancel">Cancel</button>
+        <button class="btn ${del.length?'danger':''}" data-modal="go" ${ok.length?'':'disabled'}>${del.length?`Delete ${fmt(p.freed_bytes)}`:''}${del.length&&tr.length?' + ':''}${tr.length?`Trash ${fmt(p.trashed_bytes)}`:''}${ok.length?'':'Nothing to clean'}</button></div>`;
+    $('modal').querySelector('[data-modal="cancel"]').focus();
+    return;
+  }
+  const r = c.result;
+  m.innerHTML = r ? `<h2>Done</h2>
+      <div class="done-big">${fmt(r.freed_bytes)}</div><p class="sub">freed${r.trashed_bytes?` · ${fmt(r.trashed_bytes)} moved to the Trash`:''} in ${(r.elapsed_ms/1000).toFixed(1)} s</p>
+      ${failList(r.outcomes)}
+      <div class="acts"><button class="btn" data-modal="close">Scan again</button></div>`
+    : `<h2>Something went wrong</h2><div class="banner red">${esc(c.error||'Unknown error')}</div><div class="acts"><button class="btn ghost" data-modal="cancel">Close</button></div>`;
+}
+
+function render(){
+  const m = $('main');
+  const keep = m.scrollTop, open = [...m.querySelectorAll('details[open]')].map(d=>d.dataset.id);
+  m.innerHTML = view==='overview' ? overview()
+    : view==='quick' ? catList(['safe'], 'Quick Clean', 'All of this comes back on its own. It is deleted for good, not moved to the Trash.')
+    : view==='review' ? catList(['review','keep'], 'Review', 'Probably not needed, but you decide. Nothing here is pre-selected.')
+    : spaceMap();
+  m.querySelectorAll('details').forEach(d=>{ if (open.includes(d.dataset.id)) d.open = true; });
+  m.querySelectorAll('[data-ind]').forEach(b=>b.indeterminate = true);
+  m.scrollTop = keep;
+  document.querySelectorAll('.nav').forEach(b=>b.setAttribute('aria-current', b.dataset.view===view));
+  if (report){ $('n-quick').textContent = fmt(report.quick_clean_bytes); $('n-review').textContent = fmt(report.review_bytes); }
+}
+
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.dataset.cat){
+    const c = report.categories.find(x=>x.id===t.dataset.cat), s = sel[c.id];
+    if (s.mode==='all'){ if (catState(c)==='off'){ s.on = true; s.off = new Set(c.items.filter(i=>i.in_use).map(i=>i.path)); } else s.on = false; }
+    else s.picked = catState(c)==='on' ? new Set() : new Set(c.items.map(i=>i.path));
+    render();
+  } else if (t.dataset.item){
+    const s = sel[t.dataset.item], p = t.dataset.path;
+    const set = s.mode==='all' ? s.off : s.picked;
+    const add = s.mode==='all' ? !t.checked : t.checked;
+    add ? set.add(p) : set.delete(p);
+    render();
+  }
+});
+document.addEventListener('click', e => {
+  const t = e.target.closest('button'); if (!t) return;
+  if (t.id==='scanbtn') runScan();
+  else if (t.dataset.view) { view = t.dataset.view; render(); }
+  else if (t.dataset.go) { view = t.dataset.go; render(); }
+  else if (t.dataset.reveal) { e.preventDefault(); invoke && invoke('reveal', { path: t.dataset.reveal }); }
+  else if (t.dataset.open) loadMap(t.dataset.open);
+  else if (t.dataset.crumb) loadMap(t.dataset.crumb);
+  else if (t.dataset.clean) startClean(t.dataset.clean.split(','));
+  else if (t.dataset.modal==='cancel') { cleaning = null; renderModal(); render(); }
+  else if (t.dataset.modal==='go') confirmClean();
+  else if (t.dataset.modal==='close') { cleaning = null; renderModal(); runScan(); view = 'overview'; render(); }
+});
+document.addEventListener('keydown', e => {
+  if (e.key==='Escape' && cleaning && (cleaning.stage==='confirm' || (cleaning.stage==='done' && !cleaning.result))) { cleaning = null; renderModal(); }
+});
+render();
+
+</script>
+</body>
+</html>
